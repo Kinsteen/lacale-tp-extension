@@ -1,0 +1,389 @@
+📺​ RÈGLES D'UPLOAD : Séries
+Règle d'or : Le nom du dossier (et du fichier) doit utiliser exclusivement des points (.) ou des espaces ( ) pour séparer chaque information. Le tiret (-) est strictement réservé au nom de la Team à la fin. Tout autre caractère spécial est interdit (sauf parenthèses, voir conditions ci-dessous).
+
+⚠️ Respect du nommage et de la structure (Reupload) : S'il s'agit d'un contenu qui ne vient pas de vous (reupload), il est strictement interdit de modifier le nom ou la structure originale (dossiers, sous-dossiers et fichiers). On ne renomme pas le travail d'autrui et on ne modifie pas son organisation interne.
+
+Note : Si le fichier d'origine ne respecte pas les règles de nommage du site, laissez tout de même les fichiers intacts, mais nommez obligatoirement le Titre de la page/release en suivant les règles ci-dessous.
+
+🚫1. INTERDICTIONS STRICTES (Suppression immédiate) :
+Formats interdits : Cam, CamRip, Screener, TS, Upscale.
+
+Publicité : Aucun Watermark (logo), message audio ou texte promotionnel.
+
+Technique : Encodes GPU (NVENC/QuickSync) interdits.
+
+Cohérence de l'Upload :
+
+Interdiction de mélanger plusieurs codecs vidéo différents (ex: ne pas mélanger x264 et x265 dans une saison).
+
+Interdiction de mélanger plusieurs Teams différentes (ex: un pack de saison doit provenir du même groupe de release).
+
+📍 2. Emplacement de l'Upload
+Lors de la création de votre partage, veillez à bien sélectionner les catégories suivantes :
+
+Quai Principal (Catégories) : Vidéo
+
+Emplacement (Sous-catégorie) : Séries TV
+
+📦 3. Extensions de fichiers autorisées
+Seuls les formats de fichiers suivants sont acceptés pour vos partages :
+
+Vidéo : .mkv, .mp4, .avi
+
+Image Disque : .iso (Copies conformes de Blu-ray ou DVD uniquement).
+
+Structure de disque : Dossiers BDMV / VIDEO_TS (Pour les FULL Disc).
+
+🗃️​ 4. Fichiers externes et Muxing
+Pour garantir la propreté des dossiers et la compatibilité des lecteurs, les règles suivantes s'appliquent :
+
+PAS DE FICHIERS SÉPARÉS : Il est strictement interdit d'inclure des fichiers de sous-titres (.srt, .ass), des pistes audio externes ou des fichiers de chapitres en dehors du fichier vidéo.
+
+TOUT-EN-UN (MUXING) : Toutes les langues, sous-titres et chapitres doivent être intégrés (muxés) directement dans le conteneur vidéo (format .mkv de préférence).
+
+EXCEPTIONS : Cette règle ne s'applique pas aux cas suivants :
+
+Structures FULL Disc (ISO, BDMV) qui conservent leur architecture d'origine.
+
+Uploads provenant des Teams Scenes : voir liste des teams ici et leur release avec NFO ici
+
+📄​ 5. Exemples de nommages (Fichier & Titre de page/release)
+⚠️ Note importante : Ne pas mettre d'extension de fichier (.mkv, .mp4, .avi) dans le Titre de votre page/release le site. Elle doit figurer uniquement sur votre fichier réel.
+
+Note : Lors du nommage de votre fichier, vous avez le choix entre deux structures : avec et sans points.
+
+Exemple avec points: Titre.SaisonEpisode.Langue.Source.CodecVidéo-Team
+
+Exemple sans points: Titre SaisonEpisode Langue Source CodecVidéo-Team
+
+La structure avec points sera prise en exemple dans la suite des règles.
+
+A. Séries TV SD
+
+Titre.SaisonEpisode.Langue.Source.CodecVidéo-Team
+Exemple : Stranger.Things.S01E01.MULTi.DVDRip.x264-PRODUX
+Autre exemple : One.Piece.E01.MULTi.DVDRip.x264-PRODUX
+
+B. Séries TV 720p, 1080, 2160p, 4320p
+
+Titre.SaisonEpisode.Langue.Résolution.Source.CodecVidéo-Team
+Exemple : Stranger.Things.S01E01.MULTi.1080p.BluRay.x264-PRODUX
+Autre exemple : One.Piece.E01.MULTi.1080p.BluRay.x264-PRODUX
+
+C. Séries TV avec spécificités vidéo (HDR/DV)
+
+Titre.SaisonEpisode.Langue.Dynamic.Résolution.Source.CodecVidéo-Team
+Exemple : Stranger.Things.S01E01.MULTi.HDR.DV.2160p.BluRay.x265-PRODUX
+
+D. Cas particuliers (REPACK, PROPER, CUSTOM)
+
+Titre.SaisonEpisode.Info.Langue.Résolution.Source.CodecVidéo-Team
+Exemple : Stranger.Things.S01E01.REPACK.MULTi.1080p.BluRay.x264-PRODUX
+
+E. Éditions Spéciales (REMASTER, UNRATED, DC, etc)
+
+Titre.SaisonEpisode.Info.Edition.Langue.Résolution.Source.CodecVidéo-Team
+Si une release cumule plusieurs spécificités, vous pouvez combiner les tags avec des points.
+Exemple : Stranger.Things.S01E01.REPACK.REMASTER.MULTi.1080p.BluRay.x264-PRODUX
+Autre exemple : Stranger.Things.S01E01.REPACK.UNRATED.DC.MULTi.1080p.BluRay.x264-PRODUX
+
+F. Structure complète (Tout n'est pas obligatoire)
+
+Titre.3D.3DType.Année.SaisonEpisode.Info.Edition.Imax.Langue.LangueInfo.Dynamic.Résolution.Plateforme.Région.Source.Audio.AudioChannel.AudioSpec.CodecVidéo-Team
+Exemple : Stranger.Things.3D.Full-SBS.2016.S01E01.CUSTOM.UNRATED.FINAL.CUT.iMAX.MULTi.VFi.HDR.DV.2160p.NF.WEB-DL.DDP.5.1.Atmos.x265-PRODUX
+
+📁 5 Bis. Organisation des Dossiers & Sous-dossiers
+Note : Lors du nommage de votre dossier, vous avez le choix entre deux structures : avec et sans points. Ce sont les mêmes règles que les fichiers
+
+Pour une meilleure lisibilité, respectez la hiérarchie suivante :
+
+A. Saison Complète : Le dossier principal doit porter le nom complet de la release.
+
+Titre.Saison.Langue.Source.CodecVidéo-Team
+Exemple : Stranger.Things.S01.MULTi.DVDRip.x264-PRODUX
+
+B. Intégrale (Pack) : Créez un dossier principal pour la série, puis des sous-dossiers par saison.
+
+Titre.COMPLETE.Langue.Source.CodecVidéo-Team
+Exemple : Stranger.Things.COMPLETE.MULTi.DVDRip.x264-PRODUX
+Autre exemple : Stranger.Things.iNTEGRALE.MULTi.DVDRip.x264-PRODUX
+
+Dossier Racine : Stranger.Things.COMPLETE.MULTi.DVDRip.x264-PRODUX
+
+├── Stranger.Things.S01.MULTi.DVDRip.x264-PRODUX
+
+├── Stranger.Things.S02.MULTi.DVDRip.x264-PRODUX
+
+└── ...
+
+🔍 6. Détails des tags
+Titre : Utilisez le titre Français uniquement si le film est une production française (langue d'origine). Pour tous les films étrangers (internationaux), utilisez obligatoirement le titre Anglais.
+
+3D (Facultatif) : Si le film est en 3D.
+
+3DType (Facultatif) :
+
+HSBS : Side-by-Side (Image coupée en deux horizontalement).
+
+FSBS : Side-by-Side en pleine résolution.
+
+OU : Over-Under (Image l'une sur l'autre).
+
+FOU : Over-Under en pleine résolution.
+
+MVC : Format Blu-ray 3D original (souvent pour les ISO ou REMUX).
+
+Année (Facultatif) : Année de sortie.
+
+SaisonEpisode :
+
+iNTEGRALE ou COMPLETE : Série complète
+
+S## : Saison complète
+
+S##E## ou E## : Episode
+
+S##E##.FiNAL ou E##.FiNAL : Episode Final
+
+Info (Facultatif) :
+
+REPACK ou REPACK2 : Votre upload contenait une erreur, un problème sur un fichier.
+
+PROPER ou PROPER2 : Meilleure qualité que votre ancienne release.
+
+CUSTOM : Quand vous utilisez plusieurs sources différentes (ex: vidéo remux + audio web).
+
+RERip ou RERip2 : Correction d'un problème de qualité vidéo/audio (on a dû refaire l'encodage de zéro à partir de la source).
+
+Edition (Facultatif) : Si une release cumule plusieurs spécificités, vous pouvez combiner les tags.
+
+DC ou DiRECTORS.CUT ou Directors.Cut : Le montage voulu par le réalisateur (souvent différent de la version cinéma).
+
+EXTENDED : Version longue avec des scènes supplémentaires.
+
+THEATRiCAL : Version sortie au cinéma (utile pour la différencier d'une version longue).
+
+UNRATED ou NC ou UNCENSORED : Version non censurée (souvent plus violente ou dénudée).
+
+FiNAL.CUT ou Final.Cut : Le tout dernier montage définitif (ex: Blade Runner).
+
+ANNiVERSARY.EDITION ou Anniversary.Edition ou ANNiVERSARY.LIMITED.EDITION ou Anniversary.Limited.Edition : Édition sortie pour les X ans du film.
+
+REMASTERED ou Remastered : Le film a été nettoyé et numérisé à nouveau pour une meilleure image.
+
+RESTORED ou Restored : Restauration complète (souvent pour les vieux films).
+
+CRiTERION ou Criterion ou ARROW ou Arrow : Éditions provenant d'éditeurs spécialisés.
+
+LiMiTED ou Limited.Edition : Version dont la diffusion ou le pressage a été restreint.
+
+Imax (Facultatif) : IMAX ou iMAX (Vidéo au format IMAX)
+
+Langue :
+
+MULTi : Plusieurs langues incluses
+
+FRENCH : Uniquement Audio français
+
+VOF ou VOQ ou FRENCH : Audio original en français (utilisé spécifiquement pour les productions en français).
+
+VOSTFR ou SUBFRENCH : Audio original + sous-titres français
+
+FANSUB.VOSTFR ou FASTSUB.VOSTFR : Sous-titres réalisés par des fans ou des traducteurs indépendants. Le FASTSUB désigne une traduction sortie très rapidement après la diffusion originale (souvent moins qualitative qu'une version officielle).
+
+LangueInfo (Facultatif) :
+
+TRUEFRENCH ou VFF : Doublage français
+
+VFQ : Doublage Québécois
+
+VFi : Un seul doublage français
+
+VF2 : Doublage français et Doublage Québécois
+
+AD ou WiTH.AD : Présence d'une piste Audio-Description.
+
+Dynamic (Facultatif) :
+
+HDR : High Dynamic Range. Améliore le contraste et les couleurs. C'est le standard de base pour les vidéos haute luminosité.
+
+DV : Dolby Vision. Technologie HDR premium qui ajuste la luminosité image par image (métadonnées dynamiques) pour un rendu optimal.
+
+HDR10+ ou HDR10Plus : Le concurrent direct du Dolby Vision (utilisé surtout par Samsung et Amazon Prime). Il ajuste aussi l'image dynamiquement.
+
+HLG : Hybrid Log-Gamma. Format HDR utilisé principalement pour les diffusions en direct (TV, sport) et certaines sources WEB.
+
+SDR : Standard Dynamic Range. Qualité d'image classique sans HDR. C'est le format par défaut pour les contenus 1080p standards.
+
+Résolution (Facultatif pour qualité SD) : 720p, 1080p, 2160p.
+
+Plateforme (Facultatif) :
+
+NF : Netflix
+
+AMZN : Amazon Prime Vidéo
+
+DSNP : Disney+
+
+ATVP : Apple TV+
+
+iT : iTunes
+
+HMAX ou MAX : HBO Max / Max
+
+PMTP : Paramount+
+
+HULU : Hulu
+
+PCOK : Peacock
+
+STARZ : Starz
+
+CRAVE : Crave
+
+STAN : Stan
+
+MUBI : Mubi
+
+CR : Crunchyroll
+
+ADN : ADN
+
+MA : Movies Anywhere
+
+BCORE : Bravia Core
+
+Région (Facultatif, Uniquement pour les FULL DISC) :
+
+FRA : France
+
+EUR : Europe
+
+USA : États-Unis
+
+GBR : Royaume-Uni
+
+CAN : Canada
+
+JPN : Japon
+
+KOR : Corée
+
+HKG : Hong Kong
+
+GER : Allemagne
+
+ITA : Italie
+
+SPA : Espagne
+
+NLD : Néerlandais
+
+RUS : Russe
+
+CZE : Tchèque
+
+CHN : Chinois
+
+Source :
+
+BluRay : Encode depuis source FULL Disc ou REMUX.
+
+WEB ou WEB-DL : Source issue de plateformes (Netflix, Disney+, etc.).
+
+WEBRip : Encode depuis source web.
+
+DVDRip : Encode depuis source DVD.
+
+HDTV : Capture de flux vidéo en direct.
+
+REMUX : Qualité disque sans aucune compression vidéo.
+
+FULL ou COMPLETE : Disque Bluray complet.
+
+HDLight ou 4KLight : Encode depuis source FULL Disc ou REMUX pour un résultat de petite taille.
+
+Audio (Facultatif) :
+
+EAC3 / E-AC3 / DDP : Dolby Digital Plus
+
+AC3 / DD : Dolby Digital
+
+AAC : Advanced Audio Coding
+
+HE-AAC : High-Efficiency AAC
+
+AC4 : Dolby AC-4
+
+DTS : DTS Digital Surround
+
+DTS-HD.MA : DTS-HD Master Audio
+
+DTS-HD.HR : DTS-HD High Resolution
+
+DTS-X : DTS:X (Audio objet)
+
+TrueHD : Dolby TrueHD
+
+OPUS / FLAC / MP3 : Codecs divers.
+
+AudioChannel (Facultatif) :
+
+1.0 : Mono (1 canal central)
+
+2.0 : Stéréo (gauche + droite)
+
+4.0 : Gauche + droite + surround gauche + surround droite
+
+4.1 : 4.0 + caisson de basses (LFE)
+
+5.1 : Gauche + centre + droite + surround gauche + surround droite + caisson de basses (LFE)
+
+6.1 : 5.1 + surround arrière central
+
+7.1 : 5.1 + surround arrière gauche + surround arrière droite
+
+AudioSpec (Facultatif) :
+
+Atmos (Audio avec technologie Atmos, Uniquement pour Dolby TrueHD et Dolby Digital Plus).
+
+Auro3D (Audio avec technologie Auro3D).
+
+CodecVidéo :
+
+x264 ou H264 ou AVC : Standard le plus commun, utilisé pour la HD (1080p/720p).
+
+x265 ou H265 ou HEVC : Codec haute efficacité utilisé pour la 4K et le HDR.
+
+AV1 : Nouveau codec haute performance offrant une meilleure compression que le HEVC.
+
+VC-1 : Codec Microsoft souvent présent sur les Blu-ray originaux (REMUX).
+
+x266 ou VCC : Codec de nouvelle génération (VVC) pour la 8K et les fichiers ultra-compressés.
+
+VP9 : Codec de Google utilisé principalement pour les flux 4K sur le Web.
+
+MPEG : Codec ancien utilisé pour les sources DVD ou certaines captures TV.
+
+Team : Nom de la team, votre pseudo ou NOTAG ou NOGRP.
+
+⚠️ Rappels importants (Syntaxe) :
+L'EXTENSION : Interdite dans le Titre de la page/release.
+
+LES PARENTHÈSES : Autorisées sur le Fichier, Dossier et Titre de la page/release uniquement pour entourer l'année si vous utilisez des espaces.
+
+LA TRADUCTION (Titre Français) :
+
+Uniquement dans le Titre de la page/release, à la toute fin entre parenthèses.
+
+Autorisés ici uniquement : Les accents, les apostrophes et les deux-points (ex: Gladiator II 2024 FRENCH DVDRip x264-PRODUX (Gladiator II : Le Combat)).
+
+Interdiction : Ne jamais ajouter cette traduction dans le nom du fichier ou du dossier.
+
+ACCENTS & APOSTROPHES : Strictement interdits. L'été devient L.Ete ou L Ete. "L'agence" devient L.agence.
+
+CARACTÈRES SPÉCIAUX : Les symboles ,;}{][ : sont strictement interdits dans les fichiers et dossiers.
+
+MAJUSCULES : La première lettre de chaque mot du titre doit être en majuscule pour la lisibilité.
+
+Un upload propre est un upload respecté. Merci à tous !

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "La Cale Torrent Validator",
+  "version": "1.0.0",
+  "description": "Validation automatique des uploads torrent sur La Cale",
+  "permissions": [],
+  "content_scripts": [
+    {
+      "matches": ["https://la-cale.space/torrents/*"],
+      "js": [
+        "src/constants.js",
+        "src/extractor.js",
+        "src/parsers/title.js",
+        "src/parsers/nfo.js",
+        "src/validators/title.js",
+        "src/validators/nfo.js",
+        "src/validators/tags.js",
+        "src/validators/description.js",
+        "src/validators/files.js",
+        "src/messages.js",
+        "src/ui.js",
+        "src/content.js"
+      ],
+      "css": ["styles/panel.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

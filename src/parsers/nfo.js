@@ -170,12 +170,13 @@ const NFOParser = {
       video.bitDepth = 8;
     }
 
-    // HDR detection
-    if (nfo.match(/\bHDR10\+/i)) {
+    // HDR detection - exclude "no-hdr10" and similar negative patterns in encoding settings
+    // Use negative lookbehind to avoid matching "no-hdr10", "no-hdr10-opt", etc.
+    if (nfo.match(/(?<!no-)HDR10\+/i)) {
       video.hdr = 'HDR10+';
-    } else if (nfo.match(/\bHDR10/i)) {
+    } else if (nfo.match(/(?<!no-)HDR10(?!-opt)/i)) {
       video.hdr = 'HDR10';
-    } else if (nfo.match(/\bHDR\b/i)) {
+    } else if (nfo.match(/(?<!no-)\bHDR\b/i)) {
       video.hdr = 'HDR';
     } else if (nfo.match(/Dolby\s*Vision|DoVi|\bDV\b/i)) {
       video.hdr = 'Dolby Vision';
@@ -206,20 +207,23 @@ const NFOParser = {
    * @returns {string} Resolution name
    */
   dimensionsToResolution(width, height) {
-    // Use height as primary indicator - "1080p" means 1080 vertical lines
-    // This handles both widescreen (16:9) and 4:3 content correctly
-    if (height >= 2160) return '2160p';
-    if (height >= 1080) return '1080p';
-    if (height >= 720) return '720p';
-    if (height >= 576) return '576p';
-    if (height >= 480) return '480p';
+    // Use both width and height to determine resolution
+    // Width is more reliable for widescreen content (e.g., 1920x1040, 1920x800)
+    // Height alone fails for aspect ratios like 1.85:1 or 2.40:1
 
-    // Fallback to width for unusual cases
-    if (width >= 3840) return '2160p';
-    if (width >= 1920) return '1080p';
-    if (width >= 1280) return '720p';
-    if (width >= 720) return '576p';
-    if (width >= 640) return '480p';
+    // 4K/2160p: 3840x2160 or similar
+    if (width >= 3840 || height >= 2160) return '2160p';
+
+    // 1080p: 1920xN where N varies by aspect ratio (1080, 1040, 800, etc.)
+    if (width >= 1900 || height >= 1080) return '1080p';
+
+    // 720p: 1280xN where N varies (720, 536, 544, etc.)
+    if (width >= 1260 || height >= 720) return '720p';
+
+    // SD resolutions
+    if (height >= 576 || width >= 720) return '576p';
+    if (height >= 480 || width >= 640) return '480p';
+
     return 'SD';
   },
 
@@ -241,12 +245,15 @@ const NFOParser = {
       /E-?AC-?3\s*JOC/i,           // Dolby Digital Plus with Atmos
       /TrueHD\s*(?:\/\s*)?Atmos/i, // TrueHD Atmos
       /DTS-?HD\s*(?:MA|Master)/i,  // DTS-HD MA
+      /DTS[\s-]?XLL/i,             // DTS XLL = DTS-HD MA (technical name)
       /DTS-?HD\s*(?:HR|High)/i,    // DTS-HD HR
       /DTS[:\s]*X/i,               // DTS:X
       /E-?AC-?3/i,                 // Dolby Digital Plus
       /AC-?3/i,                    // Dolby Digital
       /TrueHD/i,
       /DTS/i,
+      /HE-?AAC/i,                  // HE-AAC (High Efficiency AAC)
+      /AAC.*SBR/i,                 // AAC with SBR = HE-AAC
       /AAC/i,
       /FLAC/i,
       /L?PCM/i,
@@ -258,8 +265,8 @@ const NFOParser = {
       /Atmos/i
     ];
 
-    // Language pattern
-    const langPattern = /\b(French|Français|English|Anglais|German|Allemand|Spanish|Espagnol|Italian|Italien|Japanese|Japonais|Korean|Coréen|Chinese|Chinois|Russian|Russe|Portuguese|Portugais|VFF|VFQ|VFI|VF|VO|VOSTFR)\b/i;
+    // Language pattern - includes common languages in English and French
+    const langPattern = /\b(French|Français|English|Anglais|German|Allemand|Spanish|Espagnol|Italian|Italien|Japanese|Japonais|Korean|Coréen|Chinese|Chinois|Russian|Russe|Portuguese|Portugais|Swedish|Suédois|Danish|Danois|Norwegian|Norvégien|Finnish|Finnois|Dutch|Néerlandais|Polish|Polonais|Turkish|Turc|Arabic|Arabe|Hindi|Thai|Thaï|Vietnamese|Vietnamien|Greek|Grec|Hebrew|Hébreu|Czech|Tchèque|Hungarian|Hongrois|Romanian|Roumain|Indonesian|Indonésien|Malay|Malais|VFF|VFQ|VFI|VF|VO|VOSTFR)\b/i;
 
     // Channel patterns
     const channelPattern = /\b([1-8]\.[01](?:\.[24])?|mono|stereo|stéréo|(\d+)\s*channels?)\b/i;
@@ -452,6 +459,9 @@ const NFOParser = {
     if (c1.includes('DTS-HD') && c2 === 'DTS') return true;
     if (c1.includes('DTS:X') && !c2.includes('DTS:X')) return true;
 
+    // HE-AAC more specific than plain AAC
+    if ((c1.includes('HE-AAC') || c1.includes('HEAAC') || c1.includes('SBR')) && c2 === 'AAC') return true;
+
     return false;
   },
 
@@ -472,12 +482,13 @@ const NFOParser = {
     if (c.match(/E-?AC-?3/i)) return 'E-AC3';  // Includes JOC variants - just normalize to E-AC3
     if (c.match(/DD\+|DOLBY DIGITAL PLUS/i)) return 'E-AC3';
     if (c.match(/^AC-?3$|^DD$|DOLBY DIGITAL(?! PLUS)/i)) return 'AC3';
-    if (c.match(/DTS-?HD\s*MA|DTS-?HD\s*MASTER/i)) return 'DTS-HD MA';
+    if (c.match(/DTS-?HD\s*MA|DTS-?HD\s*MASTER|DTS[\s-]?XLL/i)) return 'DTS-HD MA';
     if (c.match(/DTS-?HD\s*HR|DTS-?HD\s*HIGH/i)) return 'DTS-HD HR';
     if (c.match(/DTS[:\s]*X/i)) return 'DTS:X';
     if (c.match(/^DTS$/i)) return 'DTS';
     if (c.match(/L?PCM/i)) return 'PCM';
-    if (c.match(/^AAC$/i)) return 'AAC';
+    if (c.match(/HE-?AAC|AAC.*SBR|AAC.*LC.*SBR/i)) return 'HE-AAC';  // HE-AAC = AAC with SBR
+    if (c.match(/AAC/i)) return 'AAC';
     if (c.match(/^FLAC$/i)) return 'FLAC';
     if (c.match(/MPEG\s*AUDIO/i)) return 'MP3';
     if (c.match(/^MP3$/i)) return 'MP3';
@@ -501,7 +512,7 @@ const NFOParser = {
     let inSubSection = false;
     let currentSub = null;
 
-    const langPattern = /\b(French|Français|English|Anglais|German|Allemand|Spanish|Espagnol|Italian|Italien|Japanese|Japonais|Korean|Coréen|Chinese|Chinois|Russian|Russe|Portuguese|Portugais)\b/i;
+    const langPattern = /\b(French|Français|English|Anglais|German|Allemand|Spanish|Espagnol|Italian|Italien|Japanese|Japonais|Korean|Coréen|Chinese|Chinois|Russian|Russe|Portuguese|Portugais|Swedish|Suédois|Danish|Danois|Norwegian|Norvégien|Finnish|Finnois|Dutch|Néerlandais|Polish|Polonais|Turkish|Turc|Arabic|Arabe|Hindi|Thai|Thaï|Vietnamese|Vietnamien|Greek|Grec|Hebrew|Hébreu|Czech|Tchèque|Hungarian|Hongrois|Romanian|Roumain|Indonesian|Indonésien|Malay|Malais)\b/i;
     const forcedPattern = /\bforc[eé][ds]?\b/i;
     const sdhPattern = /\b(SDH|CC|malentendants)\b/i;
 

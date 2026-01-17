@@ -285,7 +285,7 @@ const TitleParser = {
     const lowercaseAllowed = ['a', 'an', 'the', 'and', 'or', 'of', 'in', 'on', 'at', 'to', 'for', 'le', 'la', 'les', 'de', 'du', 'des', 'et', 'ou'];
 
     // Technical tags with non-standard capitalization (case-sensitive exceptions)
-    const technicalExceptions = ['mHD', 'iPhone', 'iPad', 'iOS', 'macOS', 'iTunes'];
+    const technicalExceptions = ['mHD', 'iPhone', 'iPad', 'iOS', 'macOS', 'iTunes', 'iNTEGRALE', 'iMAX'];
 
     for (let i = 0; i < words.length; i++) {
       const word = words[i];

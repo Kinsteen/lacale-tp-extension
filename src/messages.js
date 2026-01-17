@@ -4,311 +4,306 @@
  */
 
 const MessageGenerator = {
+  // Rules links
+  RULES_MOVIES: 'https://la-cale.space/forums/topic/d5e65k9sup7s73ag6gd0',
+  RULES_TVSHOWS: 'https://la-cale.space/forums/topic/d5e6c89sup7s73ecfrt0',
+
   /**
-   * Generate a complete message from validation results
+   * Generate a concise one-line message from validation results
+   * Format: "Merci de corriger la prez (issues), les tags (issues), le titre (issues)"
    * @param {Object} results All validation results
-   * @returns {string} Complete message
+   * @param {string} title Optional torrent title to detect movie vs TV show
+   * @returns {string} Concise message
    */
-  generate(results) {
-    const sections = [];
+  generate(results, title = '') {
+    const parts = [];
+    let hasTMDBIssue = false;
 
-    // Header
-    sections.push(this.getHeader());
-
-    // Title issues
-    if (results.title && (results.title.issues.length > 0 || results.title.warnings.length > 0)) {
-      sections.push(this.getTitleSection(results.title));
+    // Description issues (prez)
+    const prezIssues = this.getShortDescriptionIssues(results.description);
+    if (prezIssues.length > 0) {
+      // Check if TMDB is the only issue
+      if (prezIssues.length === 1 && prezIssues[0] === 'TMDB') {
+        hasTMDBIssue = true;
+      } else {
+        // Filter out TMDB from regular prez issues if there are other issues
+        const otherIssues = prezIssues.filter(i => i !== 'TMDB');
+        if (otherIssues.length > 0) {
+          parts.push(`la prez (${otherIssues.join(', ')})`);
+        }
+        if (prezIssues.includes('TMDB')) {
+          hasTMDBIssue = true;
+        }
+      }
     }
 
     // Tags issues
-    if (results.tags && (results.tags.issues.length > 0 || results.tags.warnings.length > 0)) {
-      sections.push(this.getTagsSection(results.tags));
+    const tagsIssues = this.getShortTagsIssues(results.tags);
+    if (tagsIssues.length > 0) {
+      parts.push(`les tags (${tagsIssues.join(', ')})`);
+    }
+
+    // Title issues
+    const titleIssues = this.getShortTitleIssues(results.title);
+    if (titleIssues.length > 0) {
+      parts.push(`le titre (${titleIssues.join(', ')})`);
     }
 
     // NFO issues
-    if (results.nfo && (results.nfo.issues.length > 0 || results.nfo.warnings.length > 0)) {
-      sections.push(this.getNFOSection(results.nfo));
-    }
-
-    // Description issues
-    if (results.description && (results.description.issues.length > 0 || results.description.warnings.length > 0)) {
-      sections.push(this.getDescriptionSection(results.description));
+    const nfoIssues = this.getShortNFOIssues(results.nfo);
+    if (nfoIssues.length > 0) {
+      parts.push(`le NFO (${nfoIssues.join(', ')})`);
     }
 
     // Files issues
-    if (results.files && (results.files.issues.length > 0 || results.files.warnings.length > 0)) {
-      sections.push(this.getFilesSection(results.files));
+    const filesIssues = this.getShortFilesIssues(results.files);
+    if (filesIssues.length > 0) {
+      parts.push(`les fichiers (${filesIssues.join(', ')})`);
     }
 
-    // Footer
-    sections.push(this.getFooter());
+    if (parts.length === 0 && !hasTMDBIssue) {
+      return '';
+    }
 
-    return sections.filter(s => s).join('\n\n');
-  },
+    // Detect if TV show (has season/episode pattern) or movie
+    const isTVShow = this.isTVShow(title, results);
+    const rulesLink = isTVShow ? this.RULES_TVSHOWS : this.RULES_MOVIES;
 
-  /**
-   * Get message header
-   * @returns {string} Header text
-   */
-  getHeader() {
-    return `Bonjour,
+    // Build message
+    let message = '';
+    if (parts.length > 0) {
+      message = `Merci de corriger ${parts.join(', ')}`;
+    }
 
-Merci pour votre upload ! Cependant, quelques corrections sont nécessaires avant validation :`;
-  },
-
-  /**
-   * Get footer
-   * @returns {string} Footer text
-   */
-  getFooter() {
-    return `Merci d'effectuer ces corrections dans les meilleurs délais.
-
-Cordialement,
-L'équipe de validation`;
-  },
-
-  /**
-   * Generate title section
-   * @param {Object} titleResult Title validation result
-   * @returns {string} Title section
-   */
-  getTitleSection(titleResult) {
-    const items = [];
-
-    if (titleResult.issues.length > 0) {
-      items.push('**TITRE (Erreurs) :**');
-      for (const issue of titleResult.issues) {
-        items.push(`  - ${this.formatTitleIssue(issue)}`);
+    if (hasTMDBIssue) {
+      if (message) {
+        message += ', et de sélectionner le contenu dans le champ TMDB';
+      } else {
+        message = 'Merci de sélectionner le contenu dans le champ TMDB';
       }
     }
 
-    if (titleResult.warnings.length > 0) {
-      items.push('**TITRE (Avertissements) :**');
-      for (const warning of titleResult.warnings) {
-        items.push(`  - ${this.formatTitleIssue(warning)}`);
-      }
-    }
-
-    return items.join('\n');
+    return `${message}. ${rulesLink}`;
   },
 
   /**
-   * Format title issue for message
-   * @param {string} issue Issue text
-   * @returns {string} Formatted issue
+   * Detect if content is a TV show based on title or parsed data
+   * @param {string} title Torrent title
+   * @param {Object} results Validation results
+   * @returns {boolean} True if TV show
    */
-  formatTitleIssue(issue) {
-    // Specific formatting for common issues
-    if (issue.includes('Caractère interdit')) {
-      return `${issue}. Les caractères spéciaux ne sont pas autorisés dans le titre.`;
+  isTVShow(title, results) {
+    // Check title for season/episode patterns
+    if (title) {
+      const tvPattern = /\b(S\d{1,2}(?:E\d{1,2})?|(?:Saison|Season)\s*\d{1,2}|E\d{1,2})\b/i;
+      if (tvPattern.test(title)) {
+        return true;
+      }
     }
-    if (issue.includes('Accent détecté')) {
-      return `${issue}. Remplacez les accents (ex: "L'été" → "L.Ete").`;
+
+    // Check parsed title components
+    if (results.title?.parsed?.components?.episode) {
+      return true;
     }
-    if (issue.includes('Apostrophe')) {
-      return `Apostrophe détectée. Remplacez par un point (ex: "L'homme" → "L.Homme").`;
-    }
-    if (issue.includes('Extension de fichier')) {
-      return `${issue}. Le titre ne doit pas contenir d'extension.`;
-    }
-    if (issue.includes('Team absent')) {
-      return `Nom de team manquant. Format attendu: Titre.Resolution.Source.Codec-TEAM`;
-    }
-    if (issue.includes('incohérent')) {
-      return issue + '. Assurez-vous que le titre correspond aux informations techniques du release.';
-    }
-    return issue;
+
+    return false;
   },
 
   /**
-   * Generate tags section
-   * @param {Object} tagsResult Tags validation result
-   * @returns {string} Tags section
+   * Get short description issues
+   * @param {Object} result Description validation result
+   * @returns {Array} Short issue descriptions
    */
-  getTagsSection(tagsResult) {
-    const items = [];
+  getShortDescriptionIssues(result) {
+    if (!result) return [];
+    const issues = [];
+    const allIssues = [...(result.issues || []), ...(result.warnings || [])];
 
-    if (tagsResult.issues.length > 0) {
-      items.push('**TAGS (Erreurs) :**');
-      for (const issue of tagsResult.issues) {
-        items.push(`  - ${this.formatTagsIssue(issue)}`);
+    for (const issue of allIssues) {
+      const short = this.shortenDescriptionIssue(issue);
+      if (short && !issues.includes(short)) {
+        issues.push(short);
       }
     }
-
-    if (tagsResult.warnings.length > 0) {
-      items.push('**TAGS (Avertissements) :**');
-      for (const warning of tagsResult.warnings) {
-        items.push(`  - ${this.formatTagsIssue(warning)}`);
-      }
-    }
-
-    // Add missing tags suggestions
-    if (tagsResult.missing && tagsResult.missing.length > 0) {
-      items.push('  Tags suggérés :');
-      for (const missing of tagsResult.missing) {
-        items.push(`    → Ajouter: ${missing.expected} (${missing.type})`);
-      }
-    }
-
-    return items.join('\n');
+    return issues;
   },
 
   /**
-   * Format tags issue for message
-   * @param {string} issue Issue text
-   * @returns {string} Formatted issue
+   * Shorten a description issue
+   * @param {string} issue Full issue text
+   * @returns {string} Short version
    */
-  formatTagsIssue(issue) {
-    if (issue.includes('incohérent')) {
-      return issue + '. Vérifiez que les tags correspondent au contenu.';
-    }
-    if (issue.includes('Aucun tag')) {
-      return issue + '. Veuillez sélectionner les tags appropriés.';
-    }
-    return issue;
+  shortenDescriptionIssue(issue) {
+    if (issue.includes('TMDB ID manquant')) return 'TMDB';
+    if (issue.includes('Codec vidéo') || issue.includes('codec vidéo')) return 'codec vidéo';
+    if (issue.includes('Codec audio') || issue.includes('codec audio')) return 'codec audio';
+    if (issue.includes('Qualité') || issue.includes('qualité')) return 'qualité';
+    if (issue.includes('Taille')) return 'taille';
+    if (issue.includes('Audio:') && issue.includes('manquant')) return 'langues audio';
+    if (issue.includes('Sous-titres:') && issue.includes('manquant')) return 'sous-titres';
+    if (issue.includes('DETAILS') || issue.includes('DÉTAILS')) return 'section détails manquante';
+    if (issue.includes('Synopsis')) return 'synopsis';
+    if (issue.includes('Genre')) return 'genre';
+    if (issue.includes('Année')) return 'année';
+    if (issue.includes('valeur invalide')) return 'valeurs invalides';
+    if (issue.includes('absente') || issue.includes('vide')) return 'description manquante';
+    if (issue.includes('courte')) return 'trop courte';
+    return null; // Skip unrecognized issues
   },
 
   /**
-   * Generate NFO section
-   * @param {Object} nfoResult NFO validation result
-   * @returns {string} NFO section
+   * Get short tags issues
+   * @param {Object} result Tags validation result
+   * @returns {Array} Short issue descriptions
    */
-  getNFOSection(nfoResult) {
-    const items = [];
+  getShortTagsIssues(result) {
+    if (!result) return [];
+    const issues = [];
+    const allIssues = [...(result.issues || []), ...(result.warnings || [])];
 
-    if (nfoResult.issues.length > 0) {
-      items.push('**NFO (Erreurs) :**');
-      for (const issue of nfoResult.issues) {
-        items.push(`  - ${this.formatNFOIssue(issue)}`);
+    for (const issue of allIssues) {
+      const short = this.shortenTagsIssue(issue);
+      if (short && !issues.includes(short)) {
+        issues.push(short);
       }
     }
-
-    if (nfoResult.warnings.length > 0) {
-      items.push('**NFO (Avertissements) :**');
-      for (const warning of nfoResult.warnings) {
-        items.push(`  - ${this.formatNFOIssue(warning)}`);
-      }
-    }
-
-    return items.join('\n');
+    return issues;
   },
 
   /**
-   * Format NFO issue for message
-   * @param {string} issue Issue text
-   * @returns {string} Formatted issue
+   * Shorten a tags issue
+   * @param {string} issue Full issue text
+   * @returns {string} Short version
    */
-  formatNFOIssue(issue) {
-    if (issue.includes('XML')) {
-      return `Le NFO est au format XML. Veuillez fournir un NFO en texte brut (format MediaInfo classique).`;
+  shortenTagsIssue(issue) {
+    // "Tag audio incorrect: AC3 ≠ NFO" -> "AC3 incorrect"
+    if (issue.includes('Tag audio incorrect')) {
+      const match = issue.match(/incorrect:\s*(\S+)/);
+      return match ? `${match[1]} incorrect` : 'codec audio incorrect';
     }
-    if (issue.includes('absent') || issue.includes('vide')) {
-      return `NFO manquant. Un NFO avec les informations techniques est requis.`;
+    // "Tag audio manquant: E-AC3" -> "E-AC3 manquant"
+    if (issue.includes('Tag audio manquant')) {
+      const match = issue.match(/manquant:\s*(.+?)(?:\s*\(|$)/);
+      return match ? `${match[1]} manquant` : 'tag audio manquant';
     }
-    if (issue.includes('manquante')) {
-      return issue + '. Ces informations sont obligatoires dans le NFO.';
-    }
-    if (issue.includes('non spécifié') || issue.includes('non détecté')) {
-      return issue + '. Vérifiez que le NFO contient bien cette information.';
-    }
-    return issue;
+    if (issue.includes('Résolution:') && issue.includes('≠')) return 'résolution incorrecte';
+    if (issue.includes('Codec vidéo:') && issue.includes('≠')) return 'codec vidéo incorrect';
+    if (issue.includes('français sans audio')) return 'tag français sans audio FR';
+    if (issue.includes('MULTI mais')) return 'MULTI incorrect';
+    if (issue.includes('Aucun tag de résolution')) return 'résolution manquante';
+    if (issue.includes('Aucun tag de source')) return 'source manquante';
+    if (issue.includes('Aucun tag de langue')) return 'langue manquante';
+    if (issue.includes('Aucun tag sélectionné')) return 'aucun tag';
+    if (issue.includes('sous-titres manquant')) return 'tag sous-titres manquant';
+    return null;
   },
 
   /**
-   * Generate description section
-   * @param {Object} descResult Description validation result
-   * @returns {string} Description section
+   * Get short title issues
+   * @param {Object} result Title validation result
+   * @returns {Array} Short issue descriptions
    */
-  getDescriptionSection(descResult) {
-    const items = [];
+  getShortTitleIssues(result) {
+    if (!result) return [];
+    const issues = [];
+    const allIssues = [...(result.issues || []), ...(result.warnings || [])];
 
-    if (descResult.issues.length > 0) {
-      items.push('**DESCRIPTION (Erreurs) :**');
-      for (const issue of descResult.issues) {
-        items.push(`  - ${this.formatDescriptionIssue(issue)}`);
+    for (const issue of allIssues) {
+      const short = this.shortenTitleIssue(issue);
+      if (short && !issues.includes(short)) {
+        issues.push(short);
       }
     }
-
-    if (descResult.warnings.length > 0) {
-      items.push('**DESCRIPTION (Avertissements) :**');
-      for (const warning of descResult.warnings) {
-        items.push(`  - ${this.formatDescriptionIssue(warning)}`);
-      }
-    }
-
-    // Add missing sections
-    if (descResult.missing && descResult.missing.length > 0) {
-      items.push('  Sections à ajouter :');
-      for (const missing of descResult.missing) {
-        items.push(`    → ${missing}`);
-      }
-    }
-
-    return items.join('\n');
+    return issues;
   },
 
   /**
-   * Format description issue for message
-   * @param {string} issue Issue text
-   * @returns {string} Formatted issue
+   * Shorten a title issue
+   * @param {string} issue Full issue text
+   * @returns {string} Short version
    */
-  formatDescriptionIssue(issue) {
-    if (issue.includes('absente') || issue.includes('vide')) {
-      return `Description manquante. Veuillez ajouter une description complète.`;
-    }
-    if (issue.includes('courte')) {
-      return issue + '. La description doit être plus détaillée.';
-    }
-    if (issue.includes('DETAILS')) {
-      return `Section "--- DETAILS ---" manquante. Ajoutez cette section avec: Qualité, Format, Codec Vidéo, Codec Audio, Langues, Sous-titres, Taille.`;
-    }
-    if (issue.includes('placeholder')) {
-      return issue + '. Remplacez le texte placeholder par les vraies informations.';
-    }
-    return issue;
+  shortenTitleIssue(issue) {
+    if (issue.includes('Parenthèses')) return 'supprimer les parenthèses';
+    if (issue.includes('Caractère interdit')) return 'caractères interdits';
+    if (issue.includes('Accent')) return 'supprimer les accents';
+    if (issue.includes('Apostrophe')) return 'remplacer apostrophe par point';
+    if (issue.includes('Extension')) return 'supprimer extension';
+    if (issue.includes('Team manquante')) return 'team manquante';
+    if (issue.includes('Underscore')) return 'remplacer underscores';
+    if (issue.includes('non capitalisé')) return 'capitalisation';
+    if (issue.includes('Résolution:') && issue.includes('≠')) return 'résolution incorrecte';
+    if (issue.includes('Codec:') && issue.includes('≠')) return 'codec incorrect';
+    if (issue.includes('Source:') && issue.includes('≠')) return 'source incorrecte';
+    if (issue.includes('Langue:') && issue.includes('≠')) return 'langue incorrecte';
+    return null;
   },
 
   /**
-   * Generate files section
-   * @param {Object} filesResult Files validation result
-   * @returns {string} Files section
+   * Get short NFO issues
+   * @param {Object} result NFO validation result
+   * @returns {Array} Short issue descriptions
    */
-  getFilesSection(filesResult) {
-    const items = [];
+  getShortNFOIssues(result) {
+    if (!result) return [];
+    const issues = [];
+    const allIssues = [...(result.issues || []), ...(result.warnings || [])];
 
-    if (filesResult.issues.length > 0) {
-      items.push('**FICHIERS (Erreurs) :**');
-      for (const issue of filesResult.issues) {
-        items.push(`  - ${this.formatFilesIssue(issue)}`);
+    for (const issue of allIssues) {
+      const short = this.shortenNFOIssue(issue);
+      if (short && !issues.includes(short)) {
+        issues.push(short);
       }
     }
-
-    if (filesResult.warnings.length > 0) {
-      items.push('**FICHIERS (Avertissements) :**');
-      for (const warning of filesResult.warnings) {
-        items.push(`  - ${this.formatFilesIssue(warning)}`);
-      }
-    }
-
-    return items.join('\n');
+    return issues;
   },
 
   /**
-   * Format files issue for message
-   * @param {string} issue Issue text
-   * @returns {string} Formatted issue
+   * Shorten an NFO issue
+   * @param {string} issue Full issue text
+   * @returns {string} Short version
    */
-  formatFilesIssue(issue) {
-    if (issue.includes('Sous-titres externes')) {
-      return `Sous-titres externes interdits. Les sous-titres doivent être intégrés dans le fichier vidéo (muxés en MKV).`;
+  shortenNFOIssue(issue) {
+    if (issue.includes('XML')) return 'format XML interdit';
+    if (issue.includes('absent') || issue.includes('vide')) return 'NFO manquant';
+    if (issue.includes('Section vidéo manquante')) return 'section vidéo manquante';
+    if (issue.includes('Aucune piste audio')) return 'section audio manquante';
+    if (issue.includes('codec non spécifié') && issue.includes('audio')) return 'codec audio non spécifié';
+    if (issue.includes('langue non spécifiée') && issue.includes('audio')) return 'langue audio non spécifiée';
+    if (issue.includes('Codec vidéo non spécifié')) return 'codec vidéo non spécifié';
+    if (issue.includes('Résolution non spécifiée')) return 'résolution non spécifiée';
+    return null;
+  },
+
+  /**
+   * Get short files issues
+   * @param {Object} result Files validation result
+   * @returns {Array} Short issue descriptions
+   */
+  getShortFilesIssues(result) {
+    if (!result) return [];
+    const issues = [];
+    const allIssues = [...(result.issues || []), ...(result.warnings || [])];
+
+    for (const issue of allIssues) {
+      const short = this.shortenFilesIssue(issue);
+      if (short && !issues.includes(short)) {
+        issues.push(short);
+      }
     }
-    if (issue.includes('exécutables')) {
-      return `Fichiers exécutables détectés. Ces fichiers sont strictement interdits.`;
-    }
-    if (issue.includes('sample')) {
-      return issue + '. Les fichiers sample ne sont généralement pas nécessaires.';
-    }
-    return issue;
+    return issues;
+  },
+
+  /**
+   * Shorten a files issue
+   * @param {string} issue Full issue text
+   * @returns {string} Short version
+   */
+  shortenFilesIssue(issue) {
+    if (issue.includes('Sous-titres externes')) return 'sous-titres externes interdits';
+    if (issue.includes('exécutables')) return 'fichiers exécutables interdits';
+    if (issue.includes('sample')) return 'fichier sample';
+    if (issue.includes('NFO manquant')) return 'fichier NFO manquant';
+    return null;
   },
 
   /**

@@ -224,29 +224,41 @@ const DescriptionValidator = {
       }
     }
 
-    // Warn about missing sections
-    if (!result.detected.year) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
-      }
-      result.warnings.push('Année manquante');
-      result.missing.push('Année');
-    }
+    // Check for missing TMDB data (année, genre, synopsis all missing = no TMDB selection)
+    const missingYear = !result.detected.year;
+    const missingGenre = !result.detected.genre;
+    const missingSynopsis = !result.detected.synopsis;
 
-    if (!result.detected.genre) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
+    if (missingYear && missingGenre && missingSynopsis) {
+      // All three missing = TMDB not selected
+      result.status = STATUS.ERROR;
+      result.issues.push('TMDB ID manquant');
+      result.missing.push('TMDB');
+    } else {
+      // Individual missing items
+      if (missingYear) {
+        if (result.status === STATUS.OK) {
+          result.status = STATUS.WARNING;
+        }
+        result.warnings.push('Année manquante');
+        result.missing.push('Année');
       }
-      result.warnings.push('Genre manquant');
-      result.missing.push('Genre');
-    }
 
-    if (!result.detected.synopsis) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
+      if (missingGenre) {
+        if (result.status === STATUS.OK) {
+          result.status = STATUS.WARNING;
+        }
+        result.warnings.push('Genre manquant');
+        result.missing.push('Genre');
       }
-      result.warnings.push('Synopsis manquant');
-      result.missing.push('Synopsis');
+
+      if (missingSynopsis) {
+        if (result.status === STATUS.OK) {
+          result.status = STATUS.WARNING;
+        }
+        result.warnings.push('Synopsis manquant');
+        result.missing.push('Synopsis');
+      }
     }
   },
 

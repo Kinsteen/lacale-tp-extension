@@ -77,7 +77,7 @@ const LA_CALE_TAGS = {
     'TrueHD Atmos'
   ],
 
-  // Langues audio
+  // Langues audio (includes title language tags from rules)
   audioLang: [
     'Autre Langue',
     'Chinois',
@@ -90,7 +90,17 @@ const LA_CALE_TAGS = {
     'Sans Dialogue',
     'Spanish',
     'VFF',
-    'VFQ'
+    'VFQ',
+    // Additional title language tags from rules
+    'VOSTFR',
+    'SUBFRENCH',
+    'VOF',
+    'VOQ',
+    'TRUEFRENCH',
+    'VFI',
+    'VF2',
+    'FANSUB',
+    'FASTSUB'
   ],
 
   // Sous-titres
@@ -165,7 +175,16 @@ const RESOLUTION_NORMALIZATIONS = {
   'full hd': '1080p', 'fhd': '1080p',
   '4k': '2160p', 'uhd': '2160p',
   'hd': '720p',
-  '8k': '4320p'
+  '8k': '4320p',
+  // Interlaced formats normalize to progressive equivalent
+  '1080i': '1080p',
+  '720i': '720p',
+  '576i': 'sd',
+  '480i': 'sd',
+  // SD resolutions (480p, 576p) normalize to 'sd'
+  '480p': 'sd',
+  '576p': 'sd',
+  'sd': 'sd'
 };
 
 // Characters forbidden in torrent names

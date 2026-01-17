@@ -183,30 +183,13 @@ const ValidatorUI = {
           ${this.buildChecklistItem('Titre', results.title)}
           ${this.buildChecklistItem('Tags', results.tags)}
           ${this.buildChecklistItem('NFO', results.nfo)}
-          ${this.buildChecklistItem('Description', results.description)}
+          ${this.buildChecklistItem('Prez', results.description)}
           ${this.buildChecklistItem('Fichiers', results.files)}
         </div>
 
-        <div class="lc-validator-section" id="lc-section-details">
-          <div class="lc-validator-section-header" data-section="details">
-            <span>Détails</span>
-            <span class="lc-validator-toggle">▼</span>
-          </div>
-          <div class="lc-validator-section-content" id="lc-details-content">
-            ${this.buildDetailsContent(results)}
-          </div>
-        </div>
+        ${this.buildIssuesAndMessageSection(results)}
 
-        <div class="lc-validator-section" id="lc-section-message">
-          <div class="lc-validator-section-header" data-section="message">
-            <span>Message</span>
-            <span class="lc-validator-toggle">▼</span>
-          </div>
-          <div class="lc-validator-section-content" id="lc-message-content">
-            <textarea id="lc-message-textarea" class="lc-validator-textarea" readonly>${MessageGenerator.generate(results)}</textarea>
-            <button id="lc-copy-btn" class="lc-validator-copy-btn">Copier le message</button>
-          </div>
-        </div>
+        ${this.buildTechnicalDetailsSection(results)}
 
         <div class="lc-validator-footer">
           <button id="lc-refresh-btn" class="lc-validator-refresh-btn">Rafraîchir</button>
@@ -299,6 +282,152 @@ const ValidatorUI = {
     }
 
     return sections.join('') || '<div class="lc-no-details">Aucun détail disponible</div>';
+  },
+
+  /**
+   * Build the issues and message section combined
+   * Shows detected problems and message to copy
+   * @param {Object} results Validation results
+   * @returns {string} HTML string or empty string
+   */
+  buildIssuesAndMessageSection(results) {
+    const allIssues = this.collectAllIssues(results);
+    const message = MessageGenerator.generate(results, results.title?.parsed?.raw || '');
+
+    // Don't show section if no issues
+    if (allIssues.length === 0 && !message) {
+      return '';
+    }
+
+    let issuesList = '';
+    if (allIssues.length > 0) {
+      issuesList = `
+        <div class="lc-issues-list">
+          <div class="lc-detail-title">Problèmes détectés</div>
+          <ul class="lc-detail-issues">
+            ${allIssues.map(issue => `<li class="lc-issue-${issue.type}">${issue.text}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    let messageBlock = '';
+    if (message) {
+      messageBlock = `
+        <div class="lc-message-block">
+          <div class="lc-detail-title">Message</div>
+          <textarea id="lc-message-textarea" class="lc-validator-textarea" readonly>${message}</textarea>
+          <button id="lc-copy-btn" class="lc-validator-copy-btn">Copier le message</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="lc-validator-section lc-issues-section" id="lc-section-issues">
+        <div class="lc-validator-section-header" data-section="issues">
+          <span>Validation</span>
+          <span class="lc-validator-toggle">▼</span>
+        </div>
+        <div class="lc-validator-section-content" id="lc-issues-content">
+          ${issuesList}
+          ${messageBlock}
+        </div>
+      </div>
+    `;
+  },
+
+  /**
+   * Build the technical details section
+   * Shows parsed title, NFO info, tags, files
+   * @param {Object} results Validation results
+   * @returns {string} HTML string
+   */
+  buildTechnicalDetailsSection(results) {
+    const sections = [];
+
+    // Title details
+    if (results.title && results.title.parsed) {
+      sections.push(`
+        <div class="lc-detail-group" data-check="titre">
+          <div class="lc-detail-title">Titre analysé</div>
+          <div class="lc-detail-content">${TitleValidator.getSummary(results.title.parsed)}</div>
+        </div>
+      `);
+    }
+
+    // NFO details
+    if (results.nfo && results.nfo.parsed) {
+      sections.push(`
+        <div class="lc-detail-group" data-check="nfo">
+          <div class="lc-detail-title">NFO détecté</div>
+          <div class="lc-detail-content">${NFOValidator.getSummary(results.nfo)}</div>
+        </div>
+      `);
+    }
+
+    // Tags details
+    if (results.tags) {
+      sections.push(`
+        <div class="lc-detail-group" data-check="tags">
+          <div class="lc-detail-title">Tags détectés</div>
+          <div class="lc-detail-content">${TagsValidator.getSummary(results.tags)}</div>
+        </div>
+      `);
+    }
+
+    // Files details
+    if (results.files) {
+      sections.push(`
+        <div class="lc-detail-group" data-check="fichiers">
+          <div class="lc-detail-title">Fichiers</div>
+          <div class="lc-detail-content">${FilesValidator.getSummary(results.files)}</div>
+        </div>
+      `);
+    }
+
+    if (sections.length === 0) {
+      return '';
+    }
+
+    return `
+      <div class="lc-validator-section lc-details-section" id="lc-section-details">
+        <div class="lc-validator-section-header" data-section="details">
+          <span>Détails techniques</span>
+          <span class="lc-validator-toggle">▼</span>
+        </div>
+        <div class="lc-validator-section-content" id="lc-details-content">
+          ${sections.join('')}
+        </div>
+      </div>
+    `;
+  },
+
+  /**
+   * Build the message section (only if there are issues)
+   * @param {Object} results Validation results
+   * @returns {string} HTML string or empty string
+   * @deprecated Use buildIssuesAndMessageSection instead
+   */
+  buildMessageSection(results) {
+    const message = MessageGenerator.generate(results, results.title?.parsed?.raw || '');
+
+    // Don't show message section if no issues
+    if (!message) {
+      return '';
+    }
+
+    return `
+      <div class="lc-validator-section" id="lc-section-message">
+        <div class="lc-validator-section-header" data-section="message">
+          <span>Message</span>
+          <span class="lc-validator-toggle">▼</span>
+        </div>
+        <div class="lc-validator-section-content" id="lc-message-content">
+          <textarea id="lc-message-textarea" class="lc-validator-textarea" readonly>${message}</textarea>
+          <button id="lc-copy-btn" class="lc-validator-copy-btn">Copier le message</button>
+        </div>
+      </div>
+    `;
   },
 
   /**

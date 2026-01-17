@@ -94,13 +94,14 @@ const TitleValidator = {
   validateComponentValues(result) {
     const components = result.parsed.components;
 
-    // Validate resolution - La Cale tags are like "1080p (Full HD)", title has "1080p"
+    // Validate resolution - La Cale tags are like "1080p (Full HD)", title has "1080p" or "1080i"
     if (components.resolution) {
-      const titleRes = components.resolution.toLowerCase();
-      // Check if any La Cale resolution tag starts with or contains the title resolution
+      // Normalize resolution (e.g., 1080i -> 1080p) before checking
+      const normalizedRes = TitleParser.normalize('resolution', components.resolution);
+      // Check if any La Cale resolution tag starts with or contains the normalized resolution
       const isValidRes = LA_CALE_TAGS.resolution.some(tag => {
         const tagLower = tag.toLowerCase();
-        return tagLower.startsWith(titleRes) || tagLower.includes(titleRes);
+        return tagLower.startsWith(normalizedRes) || tagLower.includes(normalizedRes);
       });
       if (!isValidRes) {
         result.warnings.push(`Résolution inconnue: ${components.resolution}`);
@@ -188,16 +189,7 @@ const TitleValidator = {
       }
     }
 
-    // Check HDR mention
-    if (nfoSummary.hdr) {
-      const titleHasHDR = result.parsed.raw.match(/HDR|Dolby\s*Vision|DoVi|DV|HLG/i);
-      if (!titleHasHDR) {
-        if (result.status !== STATUS.ERROR) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push(`HDR (${nfoSummary.hdr}) absent du titre`);
-      }
-    }
+    // Note: HDR in title is not mandatory - no warning if absent
 
     // Check language match
     if (components.language && nfoSummary.audioLanguages.length > 0) {
@@ -212,8 +204,9 @@ const TitleValidator = {
         result.warnings.push('MULTI mais 1 seule langue dans NFO');
       }
 
-      // VFF/VFQ/TRUEFRENCH should have French audio
-      if (['VFF', 'VFQ', 'TRUEFRENCH', 'FRENCH'].includes(titleLang)) {
+      // VFF/VFQ/TRUEFRENCH/FRENCH should have French audio
+      // Note: VOSTFR/SUBFRENCH don't require French audio (original audio + French subs)
+      if (['VFF', 'VFQ', 'TRUEFRENCH', 'FRENCH', 'VOF', 'VOQ', 'VFI', 'VF2'].includes(titleLang)) {
         const hasFrench = nfoLangs.some(l =>
           l.includes('FRENCH') || l.includes('FRANÇAIS') || l.includes('VF')
         );

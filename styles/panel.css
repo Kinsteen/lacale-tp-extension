@@ -203,22 +203,25 @@ body:not(.lc-validator-open) main.flex-grow {
   color: var(--lc-coral);
 }
 
-/* Checklist */
+/* Checklist - Compact horizontal pills */
 .lc-validator-checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 16px;
 }
 
 .lc-validator-check-item {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 6px;
+  padding: 6px 12px;
   background: var(--lc-bg-card-inner);
   border: 1px solid var(--lc-border);
-  border-radius: 8px;
-  margin-bottom: 6px;
+  border-radius: 20px;
   cursor: pointer;
   transition: all 0.2s ease;
+  font-size: 12px;
 }
 
 .lc-validator-check-item:hover {
@@ -226,59 +229,45 @@ body:not(.lc-validator-open) main.flex-grow {
   border-color: var(--lc-border-light);
 }
 
-.lc-validator-check-item:last-child {
-  margin-bottom: 0;
-}
-
 .lc-validator-check-item.lc-item-error {
-  border-left: 3px solid var(--lc-coral);
+  background: var(--lc-coral-dim);
+  border-color: rgba(248, 113, 113, 0.4);
 }
 
 .lc-validator-check-item.lc-item-warning {
-  border-left: 3px solid var(--lc-yellow);
+  background: var(--lc-yellow-dim);
+  border-color: rgba(234, 179, 8, 0.4);
 }
 
 .lc-validator-check-item.lc-item-ok {
-  border-left: 3px solid var(--lc-green);
+  background: var(--lc-green-dim);
+  border-color: rgba(34, 197, 94, 0.4);
 }
 
 .lc-validator-check-icon {
-  font-size: 16px;
-  width: 20px;
-  text-align: center;
+  font-size: 12px;
 }
 
 .lc-validator-check-label {
-  flex: 1;
   font-weight: 500;
   color: var(--lc-text-primary);
 }
 
-.lc-validator-check-status {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-}
-
-.lc-validator-check-status.lc-status-ok {
-  background: var(--lc-green-dim);
-  color: var(--lc-green);
-  border: none;
-}
-
-.lc-validator-check-status.lc-status-warning {
-  background: var(--lc-yellow-dim);
-  color: var(--lc-yellow);
-  border: none;
-}
-
-.lc-validator-check-status.lc-status-error {
-  background: var(--lc-coral-dim);
+.lc-item-error .lc-validator-check-label {
   color: var(--lc-coral);
-  border: none;
+}
+
+.lc-item-warning .lc-validator-check-label {
+  color: var(--lc-yellow);
+}
+
+.lc-item-ok .lc-validator-check-label {
+  color: var(--lc-green);
+}
+
+/* Hide the status badge in compact mode - color indicates status */
+.lc-validator-check-status {
+  display: none;
 }
 
 /* Sections */
@@ -453,6 +442,46 @@ body:not(.lc-validator-open) main.flex-grow {
   font-style: italic;
   text-align: center;
   padding: 24px 16px;
+}
+
+/* Issues Section Styling */
+.lc-issues-section {
+  border-color: var(--lc-coral);
+  border-width: 1px;
+}
+
+.lc-issues-section .lc-validator-section-header {
+  background: var(--lc-coral-dim);
+  color: var(--lc-coral);
+}
+
+.lc-issues-section .lc-validator-section-header:hover {
+  background: rgba(248, 113, 113, 0.25);
+}
+
+/* Issues List within Section */
+.lc-issues-list {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--lc-border);
+}
+
+/* Message Block within Issues Section */
+.lc-message-block {
+  /* Already styled via .lc-detail-title and .lc-validator-textarea */
+}
+
+.lc-message-block .lc-detail-title {
+  color: var(--lc-teal);
+}
+
+/* Details Section Styling */
+.lc-details-section {
+  border-color: var(--lc-border);
+}
+
+.lc-details-section .lc-validator-section-header {
+  color: var(--lc-text-muted);
 }
 
 /* Textarea */

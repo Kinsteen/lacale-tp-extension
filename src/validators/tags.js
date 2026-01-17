@@ -149,23 +149,7 @@ const TagsValidator = {
       }
     }
 
-    // Check HDR tags
-    if (summary.hdr) {
-      const hasHDRTag = detected.videoSpecs.some(spec =>
-        spec.toUpperCase().includes('HDR') ||
-        spec.toUpperCase().includes('DOLBY VISION') ||
-        spec.toUpperCase().includes('DV') ||
-        spec.toUpperCase().includes('HLG')
-      );
-
-      if (!hasHDRTag) {
-        if (result.status === STATUS.OK) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push(`Tag HDR manquant (NFO: ${summary.hdr})`);
-        result.missing.push({ type: 'videoSpecs', expected: summary.hdr });
-      }
-    }
+    // Note: HDR tag is not mandatory - no warning if absent
 
     // Check audio codec match
     if (summary.audioCodecs.length > 0 && detected.audioCodec.length > 0) {
@@ -335,10 +319,9 @@ const TagsValidator = {
     if (r.includes('2160') || r.includes('4K') || r.includes('UHD')) return '2160P';
     if (r.includes('1080')) return '1080P';
     if (r.includes('720')) return '720P';
-    if (r.includes('576')) return '576P';
-    if (r.includes('480')) return '480P';
-    if (r.includes('SD')) return 'SD';
     if (r.includes('8K') || r.includes('4320')) return '4320P';
+    // SD resolutions: 480p, 576p, and SD tag are all equivalent
+    if (r.includes('576') || r.includes('480') || r.includes('SD')) return 'SD';
     return r.replace(/[^A-Z0-9]/g, '');
   },
 

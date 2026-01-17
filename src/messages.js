@@ -210,9 +210,11 @@ const MessageGenerator = {
     if (issue.includes('Codec vidéo:') && issue.includes('≠')) return 'codec vidéo incorrect';
     if (issue.includes('français sans audio')) return 'tag français sans audio FR';
     if (issue.includes('MULTI mais')) return 'MULTI incorrect';
+    if (issue.includes('Profondeur couleur:')) return 'profondeur de couleur incorrecte';
     if (issue.includes('Aucun tag de résolution')) return 'résolution manquante';
     if (issue.includes('Aucun tag de source')) return 'source manquante';
     if (issue.includes('Aucun tag de langue')) return 'langue manquante';
+    if (issue.includes('Aucun tag de profondeur de couleur')) return 'profondeur de couleur manquante';
     if (issue.includes('Aucun tag sélectionné')) return 'aucun tag';
     if (issue.includes('sous-titres manquant')) return 'tag sous-titres manquant';
     return null;

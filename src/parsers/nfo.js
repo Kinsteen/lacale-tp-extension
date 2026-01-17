@@ -332,7 +332,7 @@ const NFOParser = {
       for (const { key, value } of pairs) {
 
         // Extract codec from Format or Codec line
-        if (key === 'format' || key === 'format/info' || key === 'commercial name' || key === 'codec') {
+        if (key === 'format' || key === 'format/info' || key === 'commercial name' || key === 'codec'|| key === 'codec id') {
           for (const pattern of codecPatterns) {
             const match = value.match(pattern);
             if (match) {

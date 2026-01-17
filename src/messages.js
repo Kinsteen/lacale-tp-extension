@@ -141,7 +141,14 @@ const MessageGenerator = {
     if (issue.includes('Taille')) return 'taille';
     if (issue.includes('Audio:') && issue.includes('manquant')) return 'langues audio';
     if (issue.includes('Sous-titres:') && issue.includes('manquant')) return 'sous-titres';
-    if (issue.includes('DETAILS') || issue.includes('DÉTAILS')) return 'section détails manquante';
+    // "Section DÉTAILS manquante" = entire section missing
+    if (issue.includes('Section DÉTAILS') || issue.includes('Section DETAILS')) return 'section détails manquante';
+    // "DETAILS: X, Y manquant(s)" = specific fields missing within DETAILS section
+    if (issue.startsWith('DETAILS:') && issue.includes('manquant')) {
+      // Extract the missing fields: "DETAILS: Source, Format manquant(s)" -> "Source, Format manquants"
+      const match = issue.match(/DETAILS:\s*(.+?)\s*manquant/i);
+      return match ? `${match[1]} manquant(s)` : 'champs détails manquants';
+    }
     if (issue.includes('Synopsis')) return 'synopsis';
     if (issue.includes('Genre')) return 'genre';
     if (issue.includes('Année')) return 'année';
@@ -185,6 +192,11 @@ const MessageGenerator = {
     if (issue.includes('Tag audio manquant')) {
       const match = issue.match(/manquant:\s*(.+?)(?:\s*\(|$)/);
       return match ? `${match[1]} manquant` : 'tag audio manquant';
+    }
+    // "Tag source manquant: HDLight" -> "tag HDLight manquant"
+    if (issue.includes('Tag source manquant')) {
+      const match = issue.match(/manquant:\s*(.+)/);
+      return match ? `tag ${match[1]} manquant` : 'tag source manquant';
     }
     if (issue.includes('Résolution:') && issue.includes('≠')) return 'résolution incorrecte';
     if (issue.includes('Codec vidéo:') && issue.includes('≠')) return 'codec vidéo incorrect';

@@ -248,18 +248,36 @@ const TagsValidator = {
       }
     }
 
-    // Check source match with title
+    // Check source match with title (title may have multiple sources like HDLight + WEBRip)
     if (components.source && detected.source.length > 0) {
-      const titleSource = this.normalizeSource(components.source);
+      const titleSources = components.sources || [components.source];
+      const titleSourcesNorm = titleSources.map(s => this.normalizeSource(s));
       const tagSources = detected.source.map(s => this.normalizeSource(s));
 
-      if (!tagSources.some(s => s === titleSource || s.includes(titleSource) || titleSource.includes(s))) {
+      // Check if any tag source matches any title source
+      const hasMatch = tagSources.some(tagS =>
+        titleSourcesNorm.some(titleS => this.sourcesMatch(tagS, titleS))
+      );
+
+      if (!hasMatch) {
         if (result.status === STATUS.OK) {
           result.status = STATUS.WARNING;
         }
         result.warnings.push(
-          `Source: tag=${detected.source.join(', ')} ≠ titre=${components.source}`
+          `Source: tag=${detected.source.join(', ')} ≠ titre=${titleSources.join(', ')}`
         );
+      }
+
+      // Check for missing source tags (title has source but no corresponding tag)
+      for (const titleSource of titleSources) {
+        const titleSourceNorm = this.normalizeSource(titleSource);
+        const hasTag = tagSources.some(tagS => this.sourcesMatch(tagS, titleSourceNorm));
+        if (!hasTag) {
+          if (result.status === STATUS.OK) {
+            result.status = STATUS.WARNING;
+          }
+          result.warnings.push(`Tag source manquant: ${titleSource}`);
+        }
       }
     }
   },
@@ -385,14 +403,32 @@ const TagsValidator = {
     // Remove all separators (dots, hyphens, spaces) and uppercase
     const s = source.toUpperCase().replace(/[.\-\s]/g, '');
     if (s.includes('BLURAY') || s === 'BD' || s === 'BDRIP') return 'BLURAY';
-    if (s.includes('WEBDL') || s === 'WEBDL' || s === 'WEB') return 'WEBDL';
+    // WEB-DL and WEBRip are distinct, but plain "WEB" matches both
+    if (s.includes('WEBDL')) return 'WEBDL';
     if (s.includes('WEBRIP')) return 'WEBRIP';
+    if (s === 'WEB') return 'WEB'; // Generic web - matches both WEBDL and WEBRIP
     if (s.includes('DVDRIP')) return 'DVDRIP';
     if (s.includes('REMUX')) return 'REMUX';
     if (s.includes('HDLIGHT')) return 'HDLIGHT';
     if (s.includes('4KLIGHT')) return '4KLIGHT';
     if (s.includes('FULLDISC') || s === 'FULL') return 'FULLDISC';
     return s;
+  },
+
+  /**
+   * Check if two sources are compatible (for WEB matching WEB-DL/WEBRip)
+   * @param {string} source1 First source (normalized)
+   * @param {string} source2 Second source (normalized)
+   * @returns {boolean} True if compatible
+   */
+  sourcesMatch(source1, source2) {
+    if (source1 === source2) return true;
+    // WEB matches both WEBDL and WEBRIP
+    if (source1 === 'WEB' && (source2 === 'WEBDL' || source2 === 'WEBRIP')) return true;
+    if (source2 === 'WEB' && (source1 === 'WEBDL' || source1 === 'WEBRIP')) return true;
+    // Partial matching
+    if (source1.includes(source2) || source2.includes(source1)) return true;
+    return false;
   },
 
   /**

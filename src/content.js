@@ -82,8 +82,8 @@
       // Validate tags
       results.tags = TagsValidator.validate(data.tags, nfoData, titleData);
 
-      // Validate description (pass NFO data and torrent size for cross-validation)
-      results.description = DescriptionValidator.validate(data.description, nfoData, data.torrentSize);
+      // Validate description (pass NFO data, torrent size, and TMDB data for cross-validation)
+      results.description = DescriptionValidator.validate(data.description, nfoData, data.torrentSize, data.tmdb);
 
       // Validate files
       results.files = FilesValidator.validate(data.files, titleData);

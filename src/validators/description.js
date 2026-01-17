@@ -18,16 +18,18 @@ const DescriptionValidator = {
     // Genre: "Genre : Drame, Crime"
     genre: /(?:genre)\s*[:\s]\s*(.+)/i,
     // Synopsis can be unlabeled or in blockquote
-    synopsis: /(?:synopsis|résumé)\s*[:\s]\s*([\s\S]+?)(?=---|$)/i,
+    synopsis: /(?:synopsis|résumé)\s*[:\s]\s*([\s\S]+?)(?=[-–—]{2,}|$)/i,
     // DETAILS section with possible accent: "--- DÉTAILS ---" or "--- DETAILS ---"
-    details: /---\s*D[EÉ]TAILS?\s*---/i,
+    // Support various dash characters: hyphen (-), en dash (–), em dash (—)
+    details: /[-–—]{2,}\s*D[EÉ]TAILS?\s*[-–—]{2,}/i,
     // Detail fields
     qualite: /(?:qualit[ée]|quality)\s*[:\s]\s*(.+)/i,
     format: /(?:format|container)\s*[:\s]\s*(.+)/i,
+    source: /source[\s:：]+(.+)/i,
     codecVideo: /(?:codec\s*vid[ée]o|video\s*codec|vid[ée]o)\s*[:\s]\s*(.+)/i,
     codecAudio: /(?:codec\s*audio|audio\s*codec|audio)\s*[:\s]\s*(.+)/i,
-    langues: /(?:langues?|languages?)\s*[:\s]\s*([\s\S]+?)(?=\n\s*(?:sous-?titres?|subtitles?|taille|size|poids|---)|$)/i,
-    sousTitres: /(?:sous-?titres?|subtitles?)\s*[:\s]\s*([\s\S]+?)(?=\n\s*(?:taille|size|poids|---)|$)/i,
+    langues: /(?:langues?|languages?)\s*[:\s]\s*([\s\S]+?)(?=\n\s*(?:sous-?titres?|subtitles?|taille|size|poids|[-–—]{2,})|$)/i,
+    sousTitres: /(?:sous-?titres?|subtitles?)\s*[:\s]\s*([\s\S]+?)(?=\n\s*(?:taille|size|poids|[-–—]{2,})|$)/i,
     taille: /(?:taille|size|poids|weight)\s*[:\s]\s*(.+)/i
   },
 
@@ -36,9 +38,10 @@ const DescriptionValidator = {
    * @param {string} description Raw description
    * @param {Object} nfoData Optional parsed NFO data for cross-validation
    * @param {string} torrentSize Optional torrent size from page for comparison
+   * @param {Object} tmdbData Optional TMDB data extracted from page (year, genre, synopsis)
    * @returns {Object} Validation result
    */
-  validate(description, nfoData = null, torrentSize = null) {
+  validate(description, nfoData = null, torrentSize = null, tmdbData = null) {
     const result = {
       status: STATUS.OK,
       issues: [],
@@ -62,8 +65,8 @@ const DescriptionValidator = {
       result.issues.push(`Description trop courte (${trimmed.length} caractères, minimum ${this.MIN_LENGTH})`);
     }
 
-    // Check for required sections
-    this.checkRequiredSections(trimmed, result);
+    // Check for required sections (use TMDB data if available)
+    this.checkRequiredSections(trimmed, result, tmdbData);
 
     // Check for details section
     this.checkDetailsSection(trimmed, result);
@@ -167,98 +170,99 @@ const DescriptionValidator = {
    * @param {string} description Description text
    * @param {Object} result Validation result to update
    */
-  checkRequiredSections(description, result) {
-    // Check for title with year format: "Title (2022)"
-    const titleWithYearMatch = description.match(this.sectionPatterns.titleWithYear);
-    if (titleWithYearMatch) {
-      result.detected.title = titleWithYearMatch[1].trim();
-      result.detected.year = titleWithYearMatch[2];
+  checkRequiredSections(description, result, tmdbData = null) {
+    // Check if TMDB data was extracted from the page
+    // If tmdbData is null, the TMDB field wasn't selected - this is an error
+    if (tmdbData) {
+      result.detected.tmdbSelected = true;
+      if (tmdbData.year) {
+        result.detected.year = tmdbData.year;
+      }
+      if (tmdbData.genre) {
+        result.detected.genre = tmdbData.genre;
+      }
+      if (tmdbData.synopsis) {
+        const synopsisText = tmdbData.synopsis.trim();
+        result.detected.synopsis = synopsisText.substring(0, 100) + (synopsisText.length > 100 ? '...' : '');
+      }
     } else {
-      // Try labeled title
-      const titleMatch = description.match(this.sectionPatterns.title);
-      if (titleMatch) {
-        result.detected.title = titleMatch[1].trim();
+      // TMDB not selected - flag this for the TMDB issue check later
+      result.detected.tmdbSelected = false;
+    }
+
+    // Also try to parse from description text (for display purposes)
+    if (!result.detected.year || !result.detected.genre || !result.detected.synopsis) {
+      // Check for title with year format: "Title (2022)"
+      const titleWithYearMatch = description.match(this.sectionPatterns.titleWithYear);
+      if (titleWithYearMatch) {
+        result.detected.title = titleWithYearMatch[1].trim();
+        if (!result.detected.year) {
+          result.detected.year = titleWithYearMatch[2];
+        }
+      } else {
+        // Try labeled title
+        const titleMatch = description.match(this.sectionPatterns.title);
+        if (titleMatch) {
+          result.detected.title = titleMatch[1].trim();
+        }
+
+        // Check for year separately if not already found
+        if (!result.detected.year) {
+          const yearMatch = description.match(this.sectionPatterns.year);
+          if (yearMatch) {
+            result.detected.year = yearMatch[1];
+          } else {
+            // Try to find any 4-digit year
+            const anyYear = description.match(/\b(19\d{2}|20\d{2})\b/);
+            if (anyYear) {
+              result.detected.year = anyYear[1];
+            }
+          }
+        }
       }
 
-      // Check for year separately
-      const yearMatch = description.match(this.sectionPatterns.year);
-      if (yearMatch) {
-        result.detected.year = yearMatch[1];
-      } else {
-        // Try to find any 4-digit year
-        const anyYear = description.match(/\b(19\d{2}|20\d{2})\b/);
-        if (anyYear) {
-          result.detected.year = anyYear[1];
+      // Check for note/rating
+      const noteMatch = description.match(this.sectionPatterns.note);
+      if (noteMatch) {
+        result.detected.note = noteMatch[1].trim();
+      }
+
+      // Check for genre if not already found from TMDB
+      if (!result.detected.genre) {
+        const genreMatch = description.match(this.sectionPatterns.genre);
+        if (genreMatch) {
+          result.detected.genre = genreMatch[1].trim();
+        }
+      }
+
+      // Check for synopsis if not already found from TMDB
+      if (!result.detected.synopsis) {
+        let synopsisMatch = description.match(this.sectionPatterns.synopsis);
+        if (!synopsisMatch) {
+          // Try to find text between genre and DETAILS section (common La Cale format)
+          const synopsisAlt = description.match(/Genre\s*[:\s][^\n]+\n+([\s\S]+?)(?=[-–—]{2,}\s*D[EÉ]TAILS?|$)/i);
+          if (synopsisAlt && synopsisAlt[1].trim().length > 20) {
+            synopsisMatch = synopsisAlt;
+          }
+        }
+
+        if (synopsisMatch) {
+          const synopsisText = synopsisMatch[1].trim()
+            .replace(/^[\s\n]+/, '')  // Remove leading whitespace
+            .replace(/[\s\n]+$/, ''); // Remove trailing whitespace
+          if (synopsisText.length > 10) {
+            result.detected.synopsis = synopsisText.substring(0, 100) + (synopsisText.length > 100 ? '...' : '');
+          }
         }
       }
     }
 
-    // Check for note/rating
-    const noteMatch = description.match(this.sectionPatterns.note);
-    if (noteMatch) {
-      result.detected.note = noteMatch[1].trim();
-    }
-
-    // Check for genre
-    const genreMatch = description.match(this.sectionPatterns.genre);
-    if (genreMatch) {
-      result.detected.genre = genreMatch[1].trim();
-    }
-
-    // Check for synopsis - can be labeled or just italic text before DETAILS
-    let synopsisMatch = description.match(this.sectionPatterns.synopsis);
-    if (!synopsisMatch) {
-      // Try to find text between genre and DETAILS section (common La Cale format)
-      const synopsisAlt = description.match(/Genre\s*[:\s][^\n]+\n+([\s\S]+?)(?=---\s*D[EÉ]TAILS?|$)/i);
-      if (synopsisAlt && synopsisAlt[1].trim().length > 20) {
-        synopsisMatch = synopsisAlt;
-      }
-    }
-
-    if (synopsisMatch) {
-      const synopsisText = synopsisMatch[1].trim()
-        .replace(/^[\s\n]+/, '')  // Remove leading whitespace
-        .replace(/[\s\n]+$/, ''); // Remove trailing whitespace
-      if (synopsisText.length > 10) {
-        result.detected.synopsis = synopsisText.substring(0, 100) + (synopsisText.length > 100 ? '...' : '');
-      }
-    }
-
-    // Check for missing TMDB data (année, genre, synopsis all missing = no TMDB selection)
-    const missingYear = !result.detected.year;
-    const missingGenre = !result.detected.genre;
-    const missingSynopsis = !result.detected.synopsis;
-
-    if (missingYear && missingGenre && missingSynopsis) {
-      // All three missing = TMDB not selected
+    // Check if TMDB was selected on the page
+    // This is detected by the presence of the TMDB info section (year/genre/synopsis display)
+    if (result.detected.tmdbSelected === false) {
       result.status = STATUS.ERROR;
       result.issues.push('TMDB ID manquant');
       result.missing.push('TMDB');
-    } else {
-      // Individual missing items
-      if (missingYear) {
-        if (result.status === STATUS.OK) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push('Année manquante');
-        result.missing.push('Année');
-      }
-
-      if (missingGenre) {
-        if (result.status === STATUS.OK) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push('Genre manquant');
-        result.missing.push('Genre');
-      }
-
-      if (missingSynopsis) {
-        if (result.status === STATUS.OK) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push('Synopsis manquant');
-        result.missing.push('Synopsis');
-      }
     }
   },
 
@@ -282,11 +286,12 @@ const DescriptionValidator = {
 
     result.detected.hasDetails = true;
 
-    // Extract content after DETAILS marker (handle both DETAILS and DÉTAILS)
-    const detailsSection = description.split(/---\s*D[EÉ]TAILS?\s*---/i)[1] || '';
+    // Extract content after DETAILS marker (handle various dash types and DETAILS/DÉTAILS)
+    const detailsSection = description.split(/[-–—]{2,}\s*D[EÉ]TAILS?\s*[-–—]{2,}/i)[1] || '';
 
     // Check for required detail fields
     const detailFields = [
+      { key: 'source', label: 'Source', pattern: this.sectionPatterns.source },
       { key: 'qualite', label: 'Qualité', pattern: this.sectionPatterns.qualite },
       { key: 'format', label: 'Format', pattern: this.sectionPatterns.format },
       { key: 'codecVideo', label: 'Codec Vidéo', pattern: this.sectionPatterns.codecVideo },
@@ -332,6 +337,7 @@ const DescriptionValidator = {
   validateDetailValues(result) {
     const invalidValues = ['undefined', 'null', 'n/a', 'none', 'xxx', '???', 'todo', 'tbd'];
     const fieldsToCheck = [
+      { key: 'source', label: 'Source' },
       { key: 'qualite', label: 'Qualité' },
       { key: 'format', label: 'Format' },
       { key: 'codecVideo', label: 'Codec Vidéo' },

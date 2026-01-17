@@ -88,7 +88,7 @@ const TitleParser = {
 
     // Extract other components
     this.extractComponent(result, 'resolution', this.patterns.resolution);
-    this.extractComponent(result, 'source', this.patterns.source);
+    this.extractAllSources(result); // Extract ALL source tags (HDLight + WEBRip, etc.)
     this.extractComponent(result, 'streamingService', this.patterns.streamingService);
     this.extractComponent(result, 'videoCodec', this.patterns.videoCodec);
     this.extractComponent(result, 'audioCodec', this.patterns.audioCodec);
@@ -101,6 +101,29 @@ const TitleParser = {
     result.components.name = this.extractName(result.cleaned);
 
     return result;
+  },
+
+  /**
+   * Extract all source tags from title (handles HDLight + WEBRip, etc.)
+   * @param {Object} result Result object to update
+   */
+  extractAllSources(result) {
+    const sources = [];
+    let match;
+
+    // Keep matching until no more source tags found
+    while ((match = result.cleaned.match(this.patterns.source)) !== null) {
+      const tag = match[1] || match[0];
+      sources.push(tag);
+      result.cleaned = result.cleaned.replace(match[0], ' ').trim();
+    }
+
+    if (sources.length > 0) {
+      // Primary source for validation (use first one)
+      result.components.source = sources[0];
+      // Store all sources for comparison
+      result.components.sources = sources;
+    }
   },
 
   /**

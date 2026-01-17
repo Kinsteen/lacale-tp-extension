@@ -242,7 +242,8 @@ const NFOParser = {
 
     // Codec patterns - order matters, more specific first
     const codecPatterns = [
-      /E-?AC-?3\s*JOC/i,           // Dolby Digital Plus with Atmos
+      /E-?AC-?3\s*JOC/i,           // Dolby Digital Plus with Atmos (JOC format)
+      /E-?AC-?3\s*[+\/]?\s*Atmos/i, // E-AC-3+Atmos or E-AC-3 Atmos (format profile)
       /TrueHD.*Atmos/i, // TrueHD Atmos
       /DTS-?HD\s*(?:MA|Master)/i,  // DTS-HD MA
       /DTS[\s-]?XLL/i,             // DTS XLL = DTS-HD MA (technical name)
@@ -331,8 +332,8 @@ const NFOParser = {
 
       for (const { key, value } of pairs) {
 
-        // Extract codec from Format or Codec line
-        if (key === 'format' || key === 'format/info' || key === 'commercial name' || key === 'codec'|| key === 'codec id') {
+        // Extract codec from Format, Format profile, or Codec line
+        if (key === 'format' || key === 'format/info' || key === 'format profile' || key === 'commercial name' || key === 'codec'|| key === 'codec id') {
           for (const pattern of codecPatterns) {
             const match = value.match(pattern);
             if (match) {

@@ -26,6 +26,7 @@ const TorrentExtractor = {
         tags: domData.tags?.length > 0 ? domData.tags : hydrationData.tags,
         category: hydrationData.category || domData.category,
         torrentSize: domData.torrentSize,
+        tmdb: domData.tmdb,
         source: 'hybrid'
       };
     }
@@ -202,6 +203,7 @@ const TorrentExtractor = {
       tags: this.extractTagsFromDOM(),
       category: this.extractCategory(),
       torrentSize: this.extractTorrentSize(),
+      tmdb: this.extractTMDBData(),
       source: 'dom'
     };
   },
@@ -511,5 +513,70 @@ const TorrentExtractor = {
     }
 
     return '';
+  },
+
+  /**
+   * Extract TMDB data from the page (year, genre, synopsis)
+   * This data is displayed separately from the description when TMDB is linked
+   * @returns {Object|null} TMDB data or null if not found
+   */
+  extractTMDBData() {
+    const result = {
+      year: null,
+      genre: null,
+      duration: null,
+      synopsis: null
+    };
+
+    try {
+      // Look for the TMDB info container with year/genre/duration
+      // Structure: div.space-y-2 > div.flex.flex-wrap with spans containing year, genre, duration
+      const infoContainer = document.querySelector('div.space-y-2 div.flex.flex-wrap.items-center.gap-2.text-sm');
+
+      if (infoContainer) {
+        const spans = infoContainer.querySelectorAll('span');
+
+        for (const span of spans) {
+          const text = span.textContent.trim();
+
+          // Skip bullet separators
+          if (text === '•') continue;
+
+          // Year: 4 digits, often in font-mono class
+          if (/^\d{4}$/.test(text)) {
+            result.year = text;
+            continue;
+          }
+
+          // Duration: number followed by "min"
+          if (/^\d+\s*min$/.test(text)) {
+            result.duration = text;
+            continue;
+          }
+
+          // Genre: contains comma-separated values or single genre
+          // Usually not a number and not a duration
+          if (text.length > 2 && !result.genre) {
+            result.genre = text;
+          }
+        }
+      }
+
+      // Look for synopsis in the paragraph with line-clamp
+      const synopsisEl = document.querySelector('p.text-text-primary-medium.leading-relaxed.line-clamp-3');
+      if (synopsisEl) {
+        result.synopsis = synopsisEl.textContent.trim();
+      }
+
+      // Check if we found any TMDB data
+      if (result.year || result.genre || result.synopsis) {
+        console.log('[La Cale Validator] TMDB data extracted:', result);
+        return result;
+      }
+    } catch (e) {
+      console.error('[La Cale Validator] TMDB extraction failed:', e);
+    }
+
+    return null;
   }
 };

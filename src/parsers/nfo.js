@@ -210,9 +210,10 @@ const NFOParser = {
     // Use both width and height to determine resolution
     // Width is more reliable for widescreen content (e.g., 1920x1040, 1920x800)
     // Height alone fails for aspect ratios like 1.85:1 or 2.40:1
+    // Use slightly lower thresholds to catch near-standard resolutions (e.g., 3834x2156)
 
-    // 4K/2160p: 3840x2160 or similar
-    if (width >= 3840 || height >= 2160) return '2160p';
+    // 4K/2160p: 3840x2160 or similar (threshold: 3800x2100 to catch slight variations)
+    if (width >= 3800 || height >= 2100) return '2160p';
 
     // 1080p: 1920xN where N varies by aspect ratio (1080, 1040, 800, etc.)
     if (width >= 1900 || height >= 1080) return '1080p';
@@ -271,12 +272,12 @@ const NFOParser = {
     // Channel patterns
     const channelPattern = /\b([1-8]\.[01](?:\.[24])?|mono|stereo|stéréo|(\d+)\s*channels?)\b/i;
 
-    // Section start patterns (handles "Audio #1", "AUDIO INFO #1", "۲ AUDiO #1", etc.)
-    // More flexible: match "audio" anywhere in line with optional #N suffix
-    const audioSectionStart = /\baudio\s*(?:info\s*)?#?\s*\d*\s*$/i;
+    // Section start patterns (handles "Audio #1", "AUDIO INFO #1", "AUDIO 1 :", etc.)
+    // More flexible: match "audio" anywhere in line with optional #N suffix and optional colon
+    const audioSectionStart = /\baudio\s*(?:info\s*)?#?\s*\d*\s*:?\s*$/i;
 
     // Section end patterns (non-audio sections) - more flexible matching
-    const sectionEnd = /\b(general\s*(?:info)?|g[ée]n[ée]ral|video\s*(?:info)?|vid[ée]o|texte?\s*(?:info\s*)?#?\s*\d*|subtitles?\s*#?\s*\d*|sous-titres?\s*#?\s*\d*|chapter|chapitre|menu|d[ée]tails?\s*techniques?|information\s*g[ée]n[ée]rale|release\s*infos?|links?|note|greetz)\s*$/i;
+    const sectionEnd = /\b(general\s*(?:info)?|g[ée]n[ée]ral|video\s*(?:info)?|vid[ée]o|texte?\s*(?:info\s*)?#?\s*\d*|subtitles?\s*#?\s*\d*|sous[- ]?titres?\s*#?\s*\d*|chapter|chapitre|menu|d[ée]tails?\s*techniques?|information\s*g[ée]n[ée]rale|release\s*infos?|links?|note|greetz)\s*:?\s*$/i;
 
     for (const line of lines) {
       const trimmedLine = line.trim();
@@ -347,7 +348,7 @@ const NFOParser = {
         }
 
         // Extract language (handle both English and French field names)
-        if (key === 'language' || key === 'langue') {
+        if (key === 'language' || key === 'langue' || key === 'langage') {
           const langMatch = value.match(langPattern);
           if (langMatch) {
             currentTrack.language = langMatch[1];
@@ -572,7 +573,7 @@ const NFOParser = {
 
       for (const { key, value } of pairs) {
         // Extract language (handle both English and French field names)
-        if (key === 'language' || key === 'langue') {
+        if (key === 'language' || key === 'langue' || key === 'langage') {
           const langMatch = value.match(langPattern);
           if (langMatch) {
             currentSub.language = langMatch[1];

@@ -73,10 +73,8 @@ const TitleValidator = {
 
     for (const comp of required) {
       if (!components[comp]) {
-        if (result.status !== STATUS.ERROR) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push(`${this.getComponentLabel(comp)} manquant`);
+        result.status = STATUS.ERROR;
+        result.issues.push(`${this.getComponentLabel(comp)} manquant`);
       }
     }
 

@@ -247,6 +247,10 @@ const MessageGenerator = {
     if (issue.includes('Codec:') && issue.includes('≠')) return 'codec incorrect';
     if (issue.includes('Source:') && issue.includes('≠')) return 'source incorrecte';
     if (issue.includes('Langue:') && issue.includes('≠')) return 'langue incorrecte';
+    // Missing required components
+    if (issue.includes('Source manquant')) return 'source manquante';
+    if (issue.includes('Résolution manquant')) return 'résolution manquante';
+    if (issue.includes('Codec vidéo manquant')) return 'codec vidéo manquant';
     return null;
   },
 

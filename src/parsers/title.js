@@ -36,8 +36,8 @@ const TitleParser = {
     // Year pattern
     year: /\b(19\d{2}|20\d{2})\b/,
 
-    // Team name (after last hyphen)
-    team: /-([A-Za-z0-9]+)$/,
+    // Team name (after last hyphen) - allow @, _, and other common chars in team names
+    team: /-([A-Za-z0-9@_]+)$/,
 
     // French translation suffix pattern
     frenchSuffix: /\s*\([^)]+\)\s*$/,

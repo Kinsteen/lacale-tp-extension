@@ -144,10 +144,8 @@ const DescriptionValidator = {
 
     // If description has unparseable size (like "Variable")
     if (descSize === null) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
-      }
-      result.warnings.push(`Taille: "${descTaille}" invalide (devrait être ${pageTorrentSize})`);
+      result.status = STATUS.ERROR;
+      result.issues.push(`Taille: "${descTaille}" invalide (devrait être ${pageTorrentSize})`);
       return;
     }
 
@@ -488,7 +486,8 @@ const DescriptionValidator = {
       'korean': ['korean', 'coréen', 'coreen', 'kor'],
       'chinese': ['chinese', 'chinois', 'chi', 'zho'],
       'russian': ['russian', 'russe', 'rus'],
-      'portuguese': ['portuguese', 'portugais', 'por']
+      'portuguese': ['portuguese', 'portugais', 'por'],
+      'dutch': ['dutch', 'néerlandais', 'neerlandais', 'nederlands', 'dut', 'nld']
     };
 
     // Normalize language names for comparison
@@ -641,9 +640,8 @@ const DescriptionValidator = {
     if (r.includes('2160') || r.includes('4K') || r.includes('UHD')) return '2160P';
     if (r.includes('1080')) return '1080P';
     if (r.includes('720')) return '720P';
-    if (r.includes('576')) return '576P';
-    if (r.includes('480')) return '480P';
-    if (r.includes('SD')) return 'SD';
+    // SD resolutions (576p, 480p) are all considered "SD"
+    if (r.includes('576') || r.includes('480') || r.includes('SD')) return 'SD';
     // Can't determine resolution
     return 'UNKNOWN';
   },

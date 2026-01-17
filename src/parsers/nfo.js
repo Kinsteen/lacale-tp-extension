@@ -160,6 +160,17 @@ const NFOParser = {
       }
     }
 
+    // If no resolution found, try to extract from separate Width/Height fields (French: Largeur/Hauteur)
+    if (!video.resolution) {
+      const widthMatch = nfo.match(/(?:width|largeur)\s*[.:]\s*(\d{3,4})\s*(?:pixels?)?/i);
+      const heightMatch = nfo.match(/(?:height|hauteur)\s*[.:]\s*(\d{3,4})\s*(?:pixels?)?/i);
+      if (widthMatch && heightMatch) {
+        video.width = parseInt(widthMatch[1]);
+        video.height = parseInt(heightMatch[1]);
+        video.resolution = this.dimensionsToResolution(video.width, video.height);
+      }
+    }
+
     // Bit depth
     const bitDepthMatch = nfo.match(/(?:bit\s*depth|profondeur)[.:\s]*(\d+)\s*bit/i);
     if (bitDepthMatch) {
@@ -273,11 +284,13 @@ const NFOParser = {
     const channelPattern = /\b([1-8]\.[01](?:\.[24])?|mono|stereo|stéréo|(\d+)\s*channels?)\b/i;
 
     // Section start patterns (handles "Audio #1", "AUDIO INFO #1", "AUDIO 1 :", etc.)
-    // More flexible: match "audio" anywhere in line with optional #N suffix and optional colon
-    const audioSectionStart = /\baudio\s*(?:info\s*)?#?\s*\d*\s*:?\s*$/i;
+    // More flexible: match "audio" anywhere in line with optional INFO, #N suffix and optional colon
+    // Also handle variations like "AUDIO INFO  #1" (multiple spaces)
+    const audioSectionStart = /^\s*audio\s*(?:info)?\s*#?\s*\d*\s*:?\s*$/i;
 
     // Section end patterns (non-audio sections) - more flexible matching
-    const sectionEnd = /\b(general\s*(?:info)?|g[ée]n[ée]ral|video\s*(?:info)?|vid[ée]o|texte?\s*(?:info\s*)?#?\s*\d*|subtitles?\s*#?\s*\d*|sous[- ]?titres?\s*#?\s*\d*|chapter|chapitre|menu|d[ée]tails?\s*techniques?|information\s*g[ée]n[ée]rale|release\s*infos?|links?|note|greetz)\s*:?\s*$/i;
+    // Handle "VIDEO INFO #1" format with optional # and number
+    const sectionEnd = /^\s*(general\s*(?:info)?\s*#?\s*\d*|g[ée]n[ée]ral|video\s*(?:info)?\s*#?\s*\d*|vid[ée]o|texte?\s*(?:info)?\s*#?\s*\d*|subtitles?\s*#?\s*\d*|sous[- ]?titres?\s*#?\s*\d*|chapter|chapitre|menu|d[ée]tails?\s*techniques?|information\s*g[ée]n[ée]rale|release\s*infos?|links?|note|greetz)\s*:?\s*$/i;
 
     for (const line of lines) {
       const trimmedLine = line.trim();
@@ -309,7 +322,7 @@ const NFOParser = {
       // Parse MediaInfo key-value format (e.g., "Format : E-AC-3" or "Format...: MPEG Audio")
       // Also handles multiple pairs per line: "LANGUAGE........: French (FR)          CHANNELS........: 5.1"
       // Use a global regex to find all key-value pairs
-      const kvPattern = /([A-Z][A-Z\s\/]*?)\.{0,20}\s*:\s*([^:]+?)(?=\s{2,}[A-Z]|\s*$)/gi;
+      const kvPattern = /([A-Z][A-Z\s\/]*?)\.{0,50}\s*:\s*([^:]+?)(?=\s{2,}[A-Z]|\s*$)/gi;
       let kvMatch;
       const pairs = [];
 
@@ -668,19 +681,9 @@ const NFOParser = {
     // Check for required video info
     if (!result.video) {
       result.warnings.push('Aucune information vidéo détectée');
-    } else {
-      if (!result.video.codec) {
-        result.warnings.push('Codec vidéo non détecté');
-      }
-      if (!result.video.resolution) {
-        result.warnings.push('Résolution vidéo non détectée');
-      }
     }
 
-    // Check for audio info (basic detection only, detailed validation in NFOValidator)
-    if (result.audio.length === 0) {
-      result.warnings.push('Aucune piste audio détectée');
-    }
+    // Note: Video and audio validation is done in NFOValidator, not here
   },
 
   /**

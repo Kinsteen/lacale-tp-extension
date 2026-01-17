@@ -289,6 +289,7 @@ const MessageGenerator = {
   shortenNFOIssue(issue) {
     if (issue.includes('XML')) return 'format XML interdit';
     if (issue.includes('absent') || issue.includes('vide')) return 'NFO manquant';
+    if (issue.includes('Complete name') || issue.includes('chemin complet')) return 'chemin dans "Complete name"';
     if (issue.includes('Section vidéo manquante')) return 'section vidéo manquante';
     if (issue.includes('Aucune piste audio')) return 'section audio manquante';
     if (issue.includes('codec non spécifié') && issue.includes('audio')) return 'codec audio non spécifié';

@@ -46,6 +46,9 @@ const NFOValidator = {
       result.warnings.push(...result.parsed.warnings);
     }
 
+    // Check for file paths in "Complete name" field
+    this.validateNoFilePaths(result, nfo);
+
     // Validate required sections
     this.validateRequiredSections(result);
 
@@ -215,6 +218,28 @@ const NFOValidator = {
         result.status = STATUS.WARNING;
       }
       result.warnings.push(`Sous-titres: langue non spécifiée (${missingLangCount} piste${missingLangCount > 1 ? 's' : ''})`);
+    }
+  },
+
+  /**
+   * Validate that "Complete name" field contains only filename, not a full path
+   * @param {Object} result Validation result to update
+   * @param {string} nfo Raw NFO content
+   */
+  validateNoFilePaths(result, nfo) {
+    // Match "Complete name" field with various separators (spaces, dots, colons)
+    const completeNameMatch = nfo.match(/complete\s*name\s*[.:]\s*(.+)/i);
+    if (completeNameMatch) {
+      const value = completeNameMatch[1].trim();
+      // Check for Windows paths (C:\, D:\, etc.) or Unix paths (/home/, /tmp/, etc.)
+      // A path contains directory separators before the filename
+      const hasWindowsPath = /^[A-Za-z]:\\/.test(value) || value.includes('\\');
+      const hasUnixPath = /^\//.test(value) || (value.includes('/') && !value.match(/^[^\/]+$/));
+
+      if (hasWindowsPath || hasUnixPath) {
+        result.status = STATUS.ERROR;
+        result.issues.push('Le champ "Complete name" contient un chemin complet (doit être uniquement le nom du fichier)');
+      }
     }
   },
 

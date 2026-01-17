@@ -243,7 +243,7 @@ const NFOParser = {
     // Codec patterns - order matters, more specific first
     const codecPatterns = [
       /E-?AC-?3\s*JOC/i,           // Dolby Digital Plus with Atmos
-      /TrueHD\s*(?:\/\s*)?Atmos/i, // TrueHD Atmos
+      /TrueHD.*Atmos/i, // TrueHD Atmos
       /DTS-?HD\s*(?:MA|Master)/i,  // DTS-HD MA
       /DTS[\s-]?XLL/i,             // DTS XLL = DTS-HD MA (technical name)
       /DTS-?HD\s*(?:HR|High)/i,    // DTS-HD HR
@@ -262,7 +262,6 @@ const NFOParser = {
       /MP2/i,
       /Opus/i,
       /Vorbis/i,
-      /Atmos/i
     ];
 
     // Language pattern - includes common languages in English and French
@@ -474,9 +473,7 @@ const NFOParser = {
     const c = codec.toUpperCase().replace(/\s+/g, ' ').trim();
 
     // Normalize variations - order matters, more specific first
-    // Note: JOC is technically Atmos but we don't convert it - let the raw "JOC" show
-    // and let validators handle Atmos matching separately
-    if (c.match(/E-?AC-?3.*ATMOS/i)) return 'E-AC3 Atmos';
+    if (c.match(/E-?AC-?3.*(ATMOS|JOC)/i)) return 'E-AC3 Atmos';
     if (c.match(/TRUEHD.*ATMOS/i)) return 'TrueHD Atmos';
     if (c.match(/TRUEHD/i)) return 'TrueHD';
     if (c.match(/E-?AC-?3/i)) return 'E-AC3';  // Includes JOC variants - just normalize to E-AC3

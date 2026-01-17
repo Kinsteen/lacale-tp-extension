@@ -268,7 +268,6 @@ const MessageGenerator = {
     if (issue.includes('Section vidéo manquante')) return 'section vidéo manquante';
     if (issue.includes('Aucune piste audio')) return 'section audio manquante';
     if (issue.includes('codec non spécifié') && issue.includes('audio')) return 'codec audio non spécifié';
-    if (issue.includes('langue non spécifiée') && issue.includes('audio')) return 'langue audio non spécifiée';
     if (issue.includes('Codec vidéo non spécifié')) return 'codec vidéo non spécifié';
     if (issue.includes('Résolution non spécifiée')) return 'résolution non spécifiée';
     return null;

@@ -153,7 +153,6 @@ const NFOValidator = {
 
     // Collect issues to consolidate them
     let missingCodecCount = 0;
-    let missingLangCount = 0;
     const unrecognizedCodecs = [];
 
     for (let i = 0; i < audio.length; i++) {
@@ -173,11 +172,6 @@ const NFOValidator = {
           unrecognizedCodecs.push(track.codec);
         }
       }
-
-      // Language should be specified
-      if (!track.language) {
-        missingLangCount++;
-      }
     }
 
     // Add consolidated warnings
@@ -186,13 +180,6 @@ const NFOValidator = {
         result.status = STATUS.WARNING;
       }
       result.warnings.push(`Pistes audio: codec non spécifié (${missingCodecCount} piste${missingCodecCount > 1 ? 's' : ''})`);
-    }
-
-    if (missingLangCount > 0) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
-      }
-      result.warnings.push(`Pistes audio: langue non spécifiée (${missingLangCount} piste${missingLangCount > 1 ? 's' : ''})`);
     }
 
     if (unrecognizedCodecs.length > 0) {

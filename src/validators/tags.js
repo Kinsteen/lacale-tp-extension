@@ -158,7 +158,6 @@ const TagsValidator = {
         result.issues.push(
           `Aucun tag de profondeur de couleur sélectionné mais nécessaire (NFO ≠ 8 bits)`
         );
-        result.warnings.push(`Tag profondeur couleur manquant alors que vidéo ${summary.videoDepth} bits (NFO)`)
       }
     }
 

@@ -2,6 +2,15 @@
 
 Extension Chrome pour la validation automatique des uploads torrent sur La Cale.
 
+> **⚠️ Avertissement**
+>
+> Cette extension est **en cours de développement** et ne détecte pas toutes les erreurs possibles.
+>
+> Elle est plus efficace pour **détecter des problèmes** que pour **valider complètement** un upload.
+> Un upload sans erreur affichée peut tout de même contenir des problèmes non détectés.
+>
+> **Vérifiez toujours manuellement** avant de valider ou rejeter un torrent.
+
 ## Fonctionnalités
 
 - **Validation du titre** : Vérifie le format du nom (séparateurs, caractères interdits, capitalisation, team)

@@ -23,7 +23,7 @@ const DescriptionValidator = {
     // Support various dash characters: hyphen (-), en dash (–), em dash (—)
     details: /[-–—]{2,}\s*D[EÉ]TAILS?\s*[-–—]{2,}/i,
     // Detail fields
-    qualite: /(?:qualit[ée]|quality)\s*[:\s]\s*(.+)/i,
+    qualite: /(?:qualit[ée]|quality|r[ée]solution)\s*[:\s]\s*(.+)/i,
     format: /(?:format|container)\s*[:\s]\s*(.+)/i,
     source: /source[\s:：]+(.+)/i,
     codecVideo: /(?:codec\s*vid[ée]o|video\s*codec|vid[ée]o)\s*[:\s]\s*(.+)/i,
@@ -274,22 +274,14 @@ const DescriptionValidator = {
   checkDetailsSection(description, result) {
     // Check if DETAILS section exists (with or without accent)
     const hasDetails = this.sectionPatterns.details.test(description);
+    result.detected.hasDetails = hasDetails;
 
-    if (!hasDetails) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
-      }
-      result.warnings.push('Section DÉTAILS manquante');
-      result.missing.push('Section DÉTAILS');
-      return;
-    }
+    // Extract content after DETAILS marker if present
+    const detailsSection = hasDetails
+      ? (description.split(/[-–—]{2,}\s*D[EÉ]TAILS?\s*[-–—]{2,}/i)[1] || '')
+      : '';
 
-    result.detected.hasDetails = true;
-
-    // Extract content after DETAILS marker (handle various dash types and DETAILS/DÉTAILS)
-    const detailsSection = description.split(/[-–—]{2,}\s*D[EÉ]TAILS?\s*[-–—]{2,}/i)[1] || '';
-
-    // Check for required detail fields
+    // Check for required detail fields (search in DETAILS section first, then full description)
     const detailFields = [
       { key: 'source', label: 'Source', pattern: this.sectionPatterns.source },
       { key: 'qualite', label: 'Qualité', pattern: this.sectionPatterns.qualite },
@@ -304,11 +296,12 @@ const DescriptionValidator = {
     const missingDetails = [];
 
     for (const field of detailFields) {
-      const match = detailsSection.match(field.pattern);
+      // Try DETAILS section first
+      let match = detailsSection ? detailsSection.match(field.pattern) : null;
       if (match) {
         result.detected[field.key] = match[1].trim();
       } else {
-        // Also check in full description as fallback
+        // Fallback: check in full description
         const fullMatch = description.match(field.pattern);
         if (fullMatch) {
           result.detected[field.key] = fullMatch[1].trim();
@@ -319,11 +312,9 @@ const DescriptionValidator = {
     }
 
     if (missingDetails.length > 0) {
-      if (result.status === STATUS.OK) {
-        result.status = STATUS.WARNING;
-      }
-      result.warnings.push(`DETAILS: ${missingDetails.join(', ')} manquant(s)`);
-      result.missing.push(...missingDetails.map(d => `DETAILS: ${d}`));
+      result.status = STATUS.ERROR;
+      result.issues.push(`${missingDetails.join(', ')} manquant(s)`);
+      result.missing.push(...missingDetails);
     }
 
     // Check for invalid/placeholder values in detected fields
@@ -456,20 +447,20 @@ const DescriptionValidator = {
     }
 
     // Cross-validate audio codec
+    // Check that ALL audio codecs from NFO are mentioned in description
     if (nfoData.audio && nfoData.audio.length > 0 && result.detected.codecAudio) {
       const nfoAudioCodecs = [...new Set(nfoData.audio.map(a => this.normalizeAudioCodec(a.codec)).filter(Boolean))];
-      const descAudioCodec = this.normalizeAudioCodec(result.detected.codecAudio);
+      const descCodecText = result.detected.codecAudio.toUpperCase();
 
-      // Check if description codec matches any NFO codec
-      const hasMatch = nfoAudioCodecs.some(nfoCodec =>
-        nfoCodec === descAudioCodec ||
-        nfoCodec.includes(descAudioCodec) ||
-        descAudioCodec.includes(nfoCodec)
-      );
+      // Check which NFO codecs are mentioned in description
+      const missingCodecs = nfoAudioCodecs.filter(nfoCodec => {
+        // Check if this codec is mentioned in description
+        return !this.isCodecMentioned(nfoCodec, descCodecText);
+      });
 
-      if (!hasMatch && nfoAudioCodecs.length > 0) {
+      if (missingCodecs.length > 0) {
         result.status = STATUS.ERROR;
-        result.issues.push(`Codec audio: description="${result.detected.codecAudio}" ≠ NFO="${nfoAudioCodecs.join(', ')}"`);
+        result.issues.push(`Codec audio manquant: ${missingCodecs.join(', ')} (description="${result.detected.codecAudio}")`);
       }
     }
 
@@ -671,5 +662,41 @@ const DescriptionValidator = {
     if (c.includes('MP3') || c.includes('MPEGAUDIO')) return 'MP3';
     if (c.includes('OPUS')) return 'OPUS';
     return c;
+  },
+
+  /**
+   * Check if a normalized codec is mentioned in description text
+   * @param {string} normalizedCodec Normalized codec name (e.g., 'AC3', 'EAC3 ATMOS')
+   * @param {string} descText Description text (uppercase)
+   * @returns {boolean} True if codec is mentioned
+   */
+  isCodecMentioned(normalizedCodec, descText) {
+    const text = descText.replace(/[\s\-]/g, '');
+
+    // Map of normalized codecs to possible description mentions
+    const codecAliases = {
+      'AC3': ['AC3', 'AC-3', 'DD', 'DOLBYDIGITAL'],
+      'EAC3': ['EAC3', 'E-AC3', 'E-AC-3', 'DD+', 'DDPLUS', 'DOLBYDIGITALPLUS'],
+      'EAC3 ATMOS': ['ATMOS', 'EAC3ATMOS', 'DD+ATMOS', 'DOLBYATMOS'],
+      'TRUEHD': ['TRUEHD', 'TRUE-HD'],
+      'TRUEHD ATMOS': ['TRUEHDATMOS', 'TRUEHD ATMOS', 'ATMOS'],
+      'DTS': ['DTS'],
+      'DTSHDMA': ['DTSHDMA', 'DTS-HDMA', 'DTSHD MA', 'DTS-HD MA'],
+      'DTSHDHR': ['DTSHDHR', 'DTS-HDHR', 'DTSHD HR', 'DTS-HD HR'],
+      'DTSX': ['DTSX', 'DTS:X', 'DTS-X'],
+      'AAC': ['AAC'],
+      'FLAC': ['FLAC'],
+      'PCM': ['PCM', 'LPCM'],
+      'MP3': ['MP3'],
+      'OPUS': ['OPUS']
+    };
+
+    const aliases = codecAliases[normalizedCodec];
+    if (aliases) {
+      return aliases.some(alias => text.includes(alias.replace(/[\s\-]/g, '')));
+    }
+
+    // Fallback: check if normalized codec is directly mentioned
+    return text.includes(normalizedCodec.replace(/[\s\-]/g, ''));
   }
 };

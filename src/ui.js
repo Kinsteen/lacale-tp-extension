@@ -433,22 +433,33 @@ const ValidatorUI = {
   /**
    * Collect all issues and warnings from results
    * @param {Object} results All validation results
-   * @returns {Array} Array of issues
+   * @returns {Array} Array of issues with formatted text including category prefix
    */
   collectAllIssues(results) {
     const issues = [];
 
+    // Category labels for display
+    const categoryLabels = {
+      title: 'Titre',
+      tags: 'Tags',
+      nfo: 'NFO',
+      description: 'Prez',
+      files: 'Fichiers'
+    };
+
     for (const [key, result] of Object.entries(results)) {
       if (!result) continue;
 
+      const label = categoryLabels[key] || key;
+
       if (result.issues) {
         for (const issue of result.issues) {
-          issues.push({ type: 'error', category: key, text: issue });
+          issues.push({ type: 'error', category: key, text: `${label} : ${issue}` });
         }
       }
       if (result.warnings) {
         for (const warning of result.warnings) {
-          issues.push({ type: 'warning', category: key, text: warning });
+          issues.push({ type: 'warning', category: key, text: `${label} : ${warning}` });
         }
       }
     }

@@ -136,18 +136,21 @@ const MessageGenerator = {
   shortenDescriptionIssue(issue) {
     if (issue.includes('TMDB ID manquant')) return 'TMDB';
     if (issue.includes('Codec vidéo') || issue.includes('codec vidéo')) return 'codec vidéo';
+    // "Codec audio manquant: EAC3 ATMOS" -> "codec audio manquant (EAC3 ATMOS)"
+    if (issue.startsWith('Codec audio manquant:')) {
+      const match = issue.match(/Codec audio manquant:\s*([^(]+)/i);
+      return match ? `codec audio manquant (${match[1].trim()})` : 'codec audio manquant';
+    }
     if (issue.includes('Codec audio') || issue.includes('codec audio')) return 'codec audio';
     if (issue.includes('Qualité') || issue.includes('qualité')) return 'qualité';
     if (issue.includes('Taille')) return 'taille';
     if (issue.includes('Audio:') && issue.includes('manquant')) return 'langues audio';
     if (issue.includes('Sous-titres:') && issue.includes('manquant')) return 'sous-titres';
-    // "Section DÉTAILS manquante" = entire section missing
-    if (issue.includes('Section DÉTAILS') || issue.includes('Section DETAILS')) return 'section détails manquante';
-    // "DETAILS: X, Y manquant(s)" = specific fields missing within DETAILS section
-    if (issue.startsWith('DETAILS:') && issue.includes('manquant')) {
-      // Extract the missing fields: "DETAILS: Source, Format manquant(s)" -> "Source, Format manquants"
-      const match = issue.match(/DETAILS:\s*(.+?)\s*manquant/i);
-      return match ? `${match[1]} manquant(s)` : 'champs détails manquants';
+    // "X, Y manquant(s)" = specific fields missing in description
+    if (issue.includes('manquant(s)')) {
+      // Extract the missing fields: "Source, Format manquant(s)" -> "Source, Format manquant(s)"
+      const match = issue.match(/(.+?)\s*manquant\(s\)/i);
+      return match ? `${match[1]} manquant(s)` : 'champs manquants';
     }
     if (issue.includes('Synopsis')) return 'synopsis';
     if (issue.includes('Genre')) return 'genre';

@@ -13,7 +13,7 @@ const TitleParser = {
     // Source patterns - handle both dot and hyphen separators (WEB.DL, WEB-DL, WEBDL)
     // Note: Streaming service tags (NF, AMZN, etc.) are handled separately
     // WEB alone is treated as WEB-DL shortcut
-    source: /\b(Blu[.\-]?Ray|BDRip|BD|REMUX|WEB[.\-]?DL|WEB[.\-]?Rip|WEB|DVD[.\-]?Rip|HDTV|PDTV|TV[.\-]?Rip|HD[.\-]?Light|4K[.\-]?Light|FULL|ISO|CAM|TS|TC|SCR)\b/i,
+    source: /\b(Blu[.\-]?Ray|BDRip|BD|REMUX|WEB[.\-]?DL|WEB[.\-]?Rip|WEB|DVD[.\-]?Rip|HDTV|PDTV|TV[.\-]?Rip|TV|HD[.\-]?Light|4K[.\-]?Light|FULL|ISO|CAM|TS|TC|SCR)\b/i,
 
     // Streaming service patterns (Netflix, Amazon, Disney+, etc.)
     streamingService: /\b(NF|AMZN|ATVP|DSNP|HMAX|PCOK|PMTP|STAN|CRAV|IT|RED|iP|HBO|HULU|CBS|DCU)\b/i,

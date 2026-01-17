@@ -283,7 +283,6 @@ const DescriptionValidator = {
 
     // Check for required detail fields (search in DETAILS section first, then full description)
     const detailFields = [
-      { key: 'source', label: 'Source', pattern: this.sectionPatterns.source },
       { key: 'qualite', label: 'Qualité', pattern: this.sectionPatterns.qualite },
       { key: 'format', label: 'Format', pattern: this.sectionPatterns.format },
       { key: 'codecVideo', label: 'Codec Vidéo', pattern: this.sectionPatterns.codecVideo },
@@ -328,7 +327,6 @@ const DescriptionValidator = {
   validateDetailValues(result) {
     const invalidValues = ['undefined', 'null', 'n/a', 'none', 'xxx', '???', 'todo', 'tbd'];
     const fieldsToCheck = [
-      { key: 'source', label: 'Source' },
       { key: 'qualite', label: 'Qualité' },
       { key: 'format', label: 'Format' },
       { key: 'codecVideo', label: 'Codec Vidéo' },
@@ -447,20 +445,32 @@ const DescriptionValidator = {
     }
 
     // Cross-validate audio codec
-    // Check that ALL audio codecs from NFO are mentioned in description
+    // Check that description codec matches NFO codecs
     if (nfoData.audio && nfoData.audio.length > 0 && result.detected.codecAudio) {
       const nfoAudioCodecs = [...new Set(nfoData.audio.map(a => this.normalizeAudioCodec(a.codec)).filter(Boolean))];
       const descCodecText = result.detected.codecAudio.toUpperCase();
+      const descCodecNormalized = this.normalizeAudioCodec(result.detected.codecAudio);
 
-      // Check which NFO codecs are mentioned in description
-      const missingCodecs = nfoAudioCodecs.filter(nfoCodec => {
-        // Check if this codec is mentioned in description
-        return !this.isCodecMentioned(nfoCodec, descCodecText);
-      });
+      // Check if description codec exists in NFO
+      const descCodecInNfo = nfoAudioCodecs.some(nfoCodec =>
+        nfoCodec === descCodecNormalized ||
+        this.isCodecMentioned(nfoCodec, descCodecText)
+      );
 
-      if (missingCodecs.length > 0) {
+      if (!descCodecInNfo) {
+        // Description has a codec that's not in NFO - this is wrong
         result.status = STATUS.ERROR;
-        result.issues.push(`Codec audio manquant: ${missingCodecs.join(', ')} (description="${result.detected.codecAudio}")`);
+        result.issues.push(`Codec audio incorrect: ${result.detected.codecAudio} (NFO: ${nfoAudioCodecs.join(', ')})`);
+      } else {
+        // Check which NFO codecs are missing from description
+        const missingCodecs = nfoAudioCodecs.filter(nfoCodec => {
+          return !this.isCodecMentioned(nfoCodec, descCodecText);
+        });
+
+        if (missingCodecs.length > 0) {
+          result.status = STATUS.ERROR;
+          result.issues.push(`Codec audio manquant: ${missingCodecs.join(', ')} (description="${result.detected.codecAudio}")`);
+        }
       }
     }
 

@@ -177,10 +177,8 @@ const TagsValidator = {
       }
 
       if (unmatchedTags.length > 0) {
-        if (result.status === STATUS.OK) {
-          result.status = STATUS.WARNING;
-        }
-        result.warnings.push(
+        result.status = STATUS.ERROR;
+        result.issues.push(
           `Tag audio incorrect: ${unmatchedTags.join(', ')} ≠ NFO`
         );
       }

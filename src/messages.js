@@ -136,6 +136,11 @@ const MessageGenerator = {
   shortenDescriptionIssue(issue) {
     if (issue.includes('TMDB ID manquant')) return 'TMDB';
     if (issue.includes('Codec vidéo') || issue.includes('codec vidéo')) return 'codec vidéo';
+    // "Codec audio incorrect: AAC (NFO: AC3)" -> "codec audio incorrect (AAC → AC3)"
+    if (issue.startsWith('Codec audio incorrect:')) {
+      const match = issue.match(/Codec audio incorrect:\s*([^(]+)\s*\(NFO:\s*([^)]+)\)/i);
+      return match ? `codec audio incorrect (${match[1].trim()} → ${match[2].trim()})` : 'codec audio incorrect';
+    }
     // "Codec audio manquant: EAC3 ATMOS" -> "codec audio manquant (EAC3 ATMOS)"
     if (issue.startsWith('Codec audio manquant:')) {
       const match = issue.match(/Codec audio manquant:\s*([^(]+)/i);

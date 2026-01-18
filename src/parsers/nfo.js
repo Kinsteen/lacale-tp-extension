@@ -697,6 +697,7 @@ const NFOParser = {
       hasAudio: parsed.audio.length > 0,
       hasSubtitles: parsed.subtitles.length > 0,
       videoCodec: parsed.video?.codec || 'N/A',
+      videoDepth: parsed.video?.bitDepth,
       resolution: parsed.video?.resolution || 'N/A',
       // De-duplicate audio codecs and languages
       audioCodecs: [...new Set(parsed.audio.map(a => a.codec).filter(Boolean))],

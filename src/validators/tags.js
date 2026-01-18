@@ -151,6 +151,28 @@ const TagsValidator = {
 
     // Note: HDR tag is not mandatory - no warning if absent
 
+    // Bit depth warning
+    if (summary.videoDepth && summary.videoDepth != 8) {
+      if (!detected.videoSpecs.some(tag => tag.includes("bits"))) {
+        result.status = STATUS.ERROR;
+        result.issues.push(
+          `Aucun tag de profondeur de couleur sélectionné mais nécessaire (NFO ≠ 8 bits)`
+        );
+      }
+    }
+
+    const bitDepthTags = detected.videoSpecs.filter(tag => tag.includes("bits"))
+    if (bitDepthTags.length == 1) {
+      const bitDepthTag = bitDepthTags[0]
+      if (bitDepthTag != summary.videoDepth + " bits") {
+        result.status = STATUS.ERROR;
+        result.issues.push(
+          `Profondeur couleur: tag=${bitDepthTag} ≠ NFO=${summary.videoDepth} bits`
+        );
+        result.incorrect.push({ type: 'videoDepth', tag: bitDepthTag, expected: summary.videoDepth + " bits" });
+      }
+    }
+
     // Check audio codec match
     if (summary.audioCodecs.length > 0 && detected.audioCodec.length > 0) {
       const nfoCodecs = summary.audioCodecs.map(c => this.normalizeAudioCodec(c));

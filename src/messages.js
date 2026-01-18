@@ -329,6 +329,7 @@ const MessageGenerator = {
     if (issue.includes('exécutables')) return 'fichiers exécutables interdits';
     if (issue.includes('sample')) return 'fichier sample';
     if (issue.includes('NFO manquant')) return 'fichier NFO manquant';
+    if (issue.includes('Fichiers .pad interdits')) return 'fichiers .pad interdits';
     return null;
   },
 

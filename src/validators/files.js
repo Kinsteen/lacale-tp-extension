@@ -59,6 +59,16 @@ const FilesValidator = {
 
       // Check for suspicious files
       this.checkSuspicious(fileName, ext, result);
+
+
+      // Check for .pad files (bittorrent v2)
+      if (/.pad\//.test(fileName)) {
+        result.forbidden.push({
+          name: fileName,
+          extension: ext,
+          reason: 'Pad file (bittorrent v2)'
+        });
+      }
     }
 
     // Apply validation rules
@@ -192,21 +202,29 @@ const FilesValidator = {
    */
   applyRules(result, isScene, isFullDisc) {
     // External subtitles are forbidden (unless Scene/FULL)
-    if (result.forbidden.length > 0) {
-      if (isScene || isFullDisc) {
-        // Downgrade to warning for Scene/FULL
-        if (result.status === STATUS.OK) {
-          result.status = STATUS.WARNING;
+    for (const forbidden of result.forbidden) {
+      if (forbidden.reason.includes("Sous-titres externes")) {
+        if (isScene || isFullDisc) {
+          // Downgrade to warning for Scene/FULL
+          if (result.status === STATUS.OK) {
+            result.status = STATUS.WARNING;
+          }
+          result.warnings.push(
+            `Sous-titres externes détectés (${result.forbidden.length}). ` +
+            `Toléré pour les releases Scene/FULL Disc, mais à vérifier.`
+          );
+        } else {
+          result.status = STATUS.ERROR;
+          result.issues.push(
+            `Sous-titres externes interdits: ${result.forbidden.map(f => f.name).join(', ')}`
+          );
         }
-        result.warnings.push(
-          `Sous-titres externes détectés (${result.forbidden.length}). ` +
-          `Toléré pour les releases Scene/FULL Disc, mais à vérifier.`
-        );
-      } else {
-        result.status = STATUS.ERROR;
-        result.issues.push(
-          `Sous-titres externes interdits: ${result.forbidden.map(f => f.name).join(', ')}`
-        );
+      }
+      if (forbidden.reason.includes("Pad")) {
+          result.status = STATUS.ERROR;
+          result.issues.push(
+            `Fichiers .pad interdits (bittorrent v2): ${result.forbidden.map(f => f.name).join(', ')}`
+          );
       }
     }
 

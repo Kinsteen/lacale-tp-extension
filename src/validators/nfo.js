@@ -257,6 +257,7 @@ const NFOValidator = {
 
     if (s.videoCodec !== 'N/A') parts.push(`Vidéo: ${s.videoCodec}`);
     if (s.resolution !== 'N/A') parts.push(`Résolution: ${s.resolution}`);
+    if (s.videoDepth) parts.push(`Profondeur: ${s.videoDepth} bits`)
     if (s.hdr) parts.push(`HDR: ${s.hdr}`);
     if (s.audioCodecs.length > 0) parts.push(`Audio: ${s.audioCodecs.join(', ')}`);
     if (s.audioLanguages.length > 0) parts.push(`Langues: ${s.audioLanguages.join(', ')}`);
